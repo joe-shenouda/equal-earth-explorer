@@ -37,7 +37,7 @@ def main():
         '<link rel="canonical" href="https://www.shenouda.nl/equal-earth/">',
         "Equal Earth Explorer: A World in Proportion",
         "Explore a 3D globe and the Equal Earth map",
-        'id="viewer"', 'id="scene"', 'id="globe"', 'id="comparison"', 'id="countrySelect"', 'id="privacy"',
+        'id="viewer"', 'id="scene"', 'id="globe"', 'id="comparison"', 'id="countrySelect"',
         'id="rowContinent"', 'id="rowIso"', 'id="rowPopulation"', 'id="rowGdp"', 'id="rowEconomy"', 'id="rowIncome"',
         'id="countryContinent"', 'id="countryIso"', 'id="countryGdp"', 'id="countryEconomy"', 'id="countryIncome"',
         'data-preset="canada"', 'data-preset="china"', 'data-preset="australia"', 'data-preset="india"', 'data-preset="japan"',
@@ -56,6 +56,10 @@ def main():
     check("@@STYLES@@" not in index and "@@SCRIPT@@" not in index, "no template placeholders left")
     ld = re.search(r'<script type="application/ld\+json">(.*?)</script>', index, re.S)
     check(bool(ld) and "Equal Earth" in ld.group(1), "JSON-LD block present")
+    check("gtag('config', 'G-DYDFW7EL6L')" in index, "GA4 loads directly with gtag config")
+    for forbidden in ["Optional analytics", "Allow analytics", "No thanks", "privacyTitle", "privacyButton", "denyAnalytics", "allowAnalytics", "ee-analytics", "consent', 'default'", "analytics_storage"]:
+        check(forbidden not in index and forbidden not in js, "analytics consent UI removed: " + forbidden)
+    check("gtag('consent'" not in index and "analyticsPreference" not in js, "no consent-mode gate remains in HTML or JavaScript")
     check("\u2014" not in index and "\u2013" not in index, "no em/en dash characters in index.html")
 
     # Upstream HEAD and content check
