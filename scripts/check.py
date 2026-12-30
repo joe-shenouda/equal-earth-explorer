@@ -30,7 +30,7 @@ def main():
 
     for needle in [
         '<link rel="canonical" href="https://www.shenouda.nl/equal-earth/">',
-        "Equal Earth Explorer — A World in Proportion",
+        "Equal Earth Explorer: A World in Proportion",
         "Explore a 3D globe and the Equal Earth map",
         'id="viewer"', 'id="scene"', 'id="globe"', 'id="comparison"', 'id="countrySelect"', 'id="privacy"',
         "G-DYDFW7EL6L", "Also published on shenouda.nl", "All 213 projects",
