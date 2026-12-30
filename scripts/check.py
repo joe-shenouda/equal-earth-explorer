@@ -10,6 +10,9 @@ import build
 
 errors = []
 
+COMMIT = "ca96624a56bd078437bca8184e78163e5039ad19"
+NATURAL_EARTH_SHA256 = "3e458fc036ad0a66411f2c1e6cac49c5d7bfb81cb1123bc513b22511a2b7fdeb"
+
 
 def check(cond, msg):
     print(("PASS " if cond else "FAIL ") + msg)
@@ -38,10 +41,11 @@ def main():
         check(needle in index, "index.html contains " + needle)
     for needle in [
         "https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/+esm",
-        "https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@master/geojson/ne_50m_admin_0_countries.geojson",
-        "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson",
+        "https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@" + COMMIT + "/geojson/ne_50m_admin_0_countries.geojson",
+        "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/" + COMMIT + "/geojson/ne_50m_admin_0_countries.geojson",
     ]:
-        check(needle in js, "app.js references runtime data URL " + needle)
+        check(needle in js, "app.js references pinned runtime data URL " + needle)
+    check(NATURAL_EARTH_SHA256 in js, "app.js checks the pinned Natural Earth SHA-256")
     check("@@STYLES@@" not in index and "@@SCRIPT@@" not in index, "no template placeholders left")
     ld = re.search(r'<script type="application/ld\+json">(.*?)</script>', index, re.S)
     check(bool(ld) and "Equal Earth" in ld.group(1), "JSON-LD block present")
