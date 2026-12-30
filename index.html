@@ -192,6 +192,12 @@ dd { margin: 0; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
 .action-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .action-row button { flex: 1; font-size: 12px; }
 .compare-fields { display: grid; gap: 13px; margin: 19px 0 10px; }
+.preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
+.preset-btn { font-size: 11.5px; min-height: 42px; padding: 8px 10px; line-height: 1.35; }
+.preset-btn:first-child { grid-column: 1 / -1; }
+.preset-btn.active { background: var(--accent); color: #102b2a; border-color: var(--accent); }
+.country-card dl div[hidden] { display: none; }
+.country-card dd { line-height: 1.4; }
 #comparison { display: block; width: 100%; height: 185px; border: 1px solid var(--line); border-radius: 13px; background: #0b1922; margin: 14px 0; }
 .compare-key { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 11px; }
 .compare-key strong { display: block; margin-bottom: 4px; }
@@ -518,7 +524,12 @@ noscript { position: fixed; inset: 80px 20px auto; background: #613c2d; padding:
           <h2 id="countryName"></h2>
           <dl>
             <div><dt>Mapped area, approximate</dt><dd id="countryArea"></dd></div>
-            <div><dt id="populationLabel">Population estimate</dt><dd id="countryPopulation"></dd></div>
+            <div id="rowContinent"><dt>Continent and subregion</dt><dd id="countryContinent"></dd></div>
+            <div id="rowIso"><dt>ISO codes (A2 / A3)</dt><dd id="countryIso"></dd></div>
+            <div id="rowPopulation"><dt id="populationLabel">Population estimate</dt><dd id="countryPopulation"></dd></div>
+            <div id="rowGdp"><dt id="gdpLabel">GDP estimate · USD millions</dt><dd id="countryGdp"></dd></div>
+            <div id="rowEconomy"><dt>Economy group</dt><dd id="countryEconomy"></dd></div>
+            <div id="rowIncome"><dt>Income group</dt><dd id="countryIncome"></dd></div>
             <div><dt>Map entity type</dt><dd id="countryType"></dd></div>
             <div><dt>Dataset sovereignty field</dt><dd id="countrySovereignty"></dd></div>
           </dl>
@@ -526,7 +537,7 @@ noscript { position: fixed; inset: 80px 20px auto; background: #613c2d; padding:
             <button id="compareSelected">Compare its size</button>
             <button id="focusSelected">Fly here</button>
           </div>
-          <p class="small muted" style="margin-top:12px">Areas are calculated from generalized boundaries on a sphere, not official national area statistics. Population estimates are dated, not live.</p>
+          <p class="small muted" style="margin-top:12px">Areas are calculated from generalized boundaries on a sphere, not official national area statistics. Population and GDP estimates are dated, not live. Sentinel <code>-99</code> values and missing ISO, population or GDP fields are omitted instead of shown as numbers, and ISO fields fall back to the dataset's <code>_EH</code> variants when the default code is a sentinel.</p>
         </article>
       </section>
 
@@ -538,14 +549,21 @@ noscript { position: fixed; inset: 80px 20px auto; background: #613c2d; padding:
           <div><label for="compareA">First place · mint</label><select id="compareA" data-ready disabled></select></div>
           <div><label for="compareB">Second place · sand</label><select id="compareB" data-ready disabled></select></div>
         </div>
-        <button id="africaPreset" data-ready disabled style="width:100%">The Africa × Greenland reality check</button>
+        <div class="preset-grid" role="group" aria-label="Size comparison presets">
+          <button type="button" class="preset-btn" id="africaPreset" data-preset="africa" data-ready disabled>The Africa × Greenland reality check</button>
+          <button type="button" class="preset-btn" data-preset="canada" data-ready disabled>Canada × Greenland</button>
+          <button type="button" class="preset-btn" data-preset="china" data-ready disabled>China × Greenland</button>
+          <button type="button" class="preset-btn" data-preset="australia" data-ready disabled>Australia × Greenland</button>
+          <button type="button" class="preset-btn" data-preset="india" data-ready disabled>India × Greenland</button>
+          <button type="button" class="preset-btn" data-preset="japan" data-ready disabled>Japan × Greenland</button>
+        </div>
         <canvas id="comparison" role="img" aria-label="Equal Earth silhouettes at identical scale"></canvas>
         <div class="compare-key">
           <div><strong id="compareNameA">...</strong><span id="compareAreaA">...</span></div>
           <div><strong id="compareNameB">...</strong><span id="compareAreaB">...</span></div>
         </div>
         <div id="ratio" class="ratio" role="status">Loading comparison data…</div>
-        <p class="note">Equal area does not mean identical shape. Very unequal comparisons can make the smaller place almost invisible: that is the honest scale.</p>
+        <p class="note">Equal area does not mean identical shape. Very unequal comparisons can make the smaller place almost invisible: that is the honest scale. Presets and the continent option use spherical polygon areas from generalized Natural Earth boundaries; see the sourced explainer in The story.</p>
       </section>
 
       <section id="lens" class="tab-panel" role="tabpanel" aria-labelledby="tab-lens" hidden>
@@ -570,6 +588,23 @@ noscript { position: fixed; inset: 80px 20px auto; background: #613c2d; padding:
         <h2>A whole world.<br>No oversized egos.</h2>
         <p>Equal Earth is an equal-area, pseudocylindrical world-map projection designed in 2018 by Bojan Šavrič, Tom Patterson, and Bernhard Jenny.</p>
         <p>Inspired by Robinson’s balanced appearance, it preserves relative areas. Africa occupies about fourteen times the map area of Greenland, just as it does on Earth.</p>
+        <section id="explainer-equal-area">
+          <div class="eyebrow">Explainers</div>
+          <h3>What equal area promises, and what it does not</h3>
+          <p>An equal-area projection maps every region of Earth's surface to a map area with the same constant ratio, so relative sizes stay honest across the whole map. Equal Earth applies that property while keeping a familiar world-map outline: it is a pseudocylindrical projection with straight parallels and curved meridians. It does not preserve shape or distance everywhere; a region can look stretched or sheared even though its area is right. Sources: the <a href="https://doi.org/10.1080/13658816.2018.1504949" target="_blank" rel="noopener noreferrer">2018 paper by Šavrič, Patterson and Jenny</a>, the <a href="https://proj.org/en/stable/operations/projections/eqearth.html" target="_blank" rel="noopener noreferrer">PROJ Equal Earth definition</a> and the <a href="https://en.wikipedia.org/wiki/Equal-area_projection" target="_blank" rel="noopener noreferrer">equal-area projection overview</a>.</p>
+        </section>
+        <section id="explainer-geography">
+          <h3>How to read the country data</h3>
+          <p>The map uses Natural Earth's 1:50m Admin 0 countries layer, a generalized public-domain dataset (<a href="https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-countries-2/" target="_blank" rel="noopener noreferrer">dataset page</a> and <a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noopener noreferrer">terms of use</a>). The country card surfaces fields that were already in the file: continent, subregion, ISO A2 and A3 codes, dated population estimates, dated GDP estimates in millions of USD, economy group, income group, entity type and sovereignty field. Natural Earth uses <code>-99</code> as a sentinel for unavailable values; those values are omitted from the card, ISO fields fall back to the <code>ISO_A2_EH</code> and <code>ISO_A3_EH</code> variants when the default field is a sentinel, and rows with no usable value stay hidden. Mapped area is computed on a sphere from generalized boundaries, not copied from official national statistics.</p>
+        </section>
+        <section id="explainer-mercator">
+          <h3>Mercator and Equal Earth in the distortion lens</h3>
+          <p>Mercator is conformal: it keeps local angles and small shapes recognizable, while areas inflate toward the poles and the map is clipped near ±85.05° latitude. Equal Earth keeps area constant but allows shapes to change away from the standard parallels. The 4° gold circles are finite teaching examples, not infinitesimal Tissot indicatrices. Sources: <a href="https://proj.org/en/stable/operations/projections/merc.html" target="_blank" rel="noopener noreferrer">PROJ Mercator</a> and <a href="https://proj.org/en/stable/operations/projections/eqearth.html" target="_blank" rel="noopener noreferrer">PROJ Equal Earth</a>.</p>
+        </section>
+        <section id="explainer-sizelab">
+          <h3>How the size lab computes ratios</h3>
+          <p>The presets select named places at one shared Equal Earth scale; the Africa option sums the features whose <code>CONTINENT</code> field is Africa. Each ratio is computed live from spherical polygon areas of generalized boundaries, so it is an approximation of real relative size rather than an official area statistic. Source: the pinned <a href="https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_50m_admin_0_countries.geojson" target="_blank" rel="noopener noreferrer">Natural Earth country GeoJSON</a>.</p>
+        </section>
         <section>
           <h3>A globe is not an Equal Earth projection</h3>
           <p>A globe models a spherical Earth. Its visible surface is foreshortened near the edge when rendered on your screen. Switch to the flat Equal Earth view to make on-screen area comparisons.</p>
@@ -592,7 +627,9 @@ noscript { position: fixed; inset: 80px 20px auto; background: #613c2d; padding:
           <summary>Projection references and wall-map sources</summary>
           <ul>
             <li><a href="https://observablehq.com/@d3/equal-earth" target="_blank" rel="noopener noreferrer">D3 / Observable: Equal Earth</a>: projection demonstration and implementation reference.</li>
-            <li><a href="https://proj4.org/en/stable/operations/projections/eqearth.html" target="_blank" rel="noopener noreferrer">PROJ: Equal Earth</a>: classification, parameters, and spherical/ellipsoidal support.</li>
+            <li><a href="https://proj.org/en/stable/operations/projections/eqearth.html" target="_blank" rel="noopener noreferrer">PROJ: Equal Earth</a>: classification, parameters, and spherical/ellipsoidal support.</li>
+            <li><a href="https://proj.org/en/stable/operations/projections/merc.html" target="_blank" rel="noopener noreferrer">PROJ: Mercator</a>: conformal cylindrical projection used in the distortion lens.</li>
+            <li><a href="https://en.wikipedia.org/wiki/Equal-area_projection" target="_blank" rel="noopener noreferrer">Equal-area projection overview</a>: general definition used in the explainer.</li>
             <li><a href="https://github.com/OSUCartography/JMapProjLib" target="_blank" rel="noopener noreferrer">OSU Cartography: JMapProjLib</a>: Java projection-library reference; not used as this app’s runtime.</li>
             <li><a href="https://equal-earth.com/data-sources.html" target="_blank" rel="noopener noreferrer">Equal Earth Wall Map: data sources</a>: the original wall map’s source account.</li>
             <li><a href="https://doi.org/10.1080/13658816.2018.1504949" target="_blank" rel="noopener noreferrer">The Equal Earth map projection</a>: Šavrič, Patterson, and Jenny.</li>
@@ -601,6 +638,8 @@ noscript { position: fixed; inset: 80px 20px auto; background: #613c2d; padding:
           <p>These are attributed as described by that page. Their underlying content has not been independently reviewed for this explorer; some historical URLs may redirect or no longer work.</p>
           <ul>
             <li><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a>: vector features and Manual Shaded Relief of the World.</li>
+            <li><a href="https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-countries-2/" target="_blank" rel="noopener noreferrer">Natural Earth: Admin 0 Countries, 1:50m</a>: source layer for the country boundaries and attributes.</li>
+            <li><a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noopener noreferrer">Natural Earth terms of use</a>: public-domain terms for the dataset.</li>
             <li><a href="https://shadedrelief.com/manual_relief/" target="_blank" rel="noopener noreferrer">Manual Shaded Relief documentation</a>: background on the wall map’s relief source. Relief is not used here.</li>
             <li><a href="https://www.cia.gov/library/publications/the-world-factbook/docs/refmaps.html" target="_blank" rel="noopener noreferrer">CIA World Political Map / historical reference maps URL</a>: primary place-name reference for the wall map.</li>
             <li><a href="https://geonames.nga.mil/gns/html/index.html" target="_blank" rel="noopener noreferrer">NGA GEOnet Names Server / historical URL</a>: place-name spellings.</li>
@@ -609,7 +648,7 @@ noscript { position: fixed; inset: 80px 20px auto; background: #613c2d; padding:
           </ul>
           <h3>Runtime data and library</h3>
           <ul>
-            <li><a href="https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_50m_admin_0_countries.geojson" target="_blank" rel="noopener noreferrer">Natural Earth country GeoJSON</a>: public-domain cartographic data, pinned to commit <code>ca96624</code> and verified against its SHA-256 on load.</li>
+            <li><a href="https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_50m_admin_0_countries.geojson" target="_blank" rel="noopener noreferrer">Natural Earth country GeoJSON</a>: public-domain cartographic data, pinned to commit <code>ca96624</code> and verified against its SHA-256 on load. Upstream check on 30 December 2026 recorded repository HEAD <code>ca96624</code> (2 June 2022), latest commit touching the file <code>9380cca</code> (13 May 2022), and unchanged content SHA-256 <code>3e458fc0</code>.</li>
             <li><a href="https://github.com/d3/d3-geo" target="_blank" rel="noopener noreferrer">D3 Geo</a>: ISC-licensed projection and spherical-geometry library.</li>
           </ul>
         </details>
@@ -772,6 +811,19 @@ function formatArea(v) {
   if (!Number.isFinite(v)) return 'Not available';
   if (v < 1) return `${formatNumber(v, 3)} km²`;
   return `${formatNumber(v)} km²`;
+}
+function cleanValue(value) {
+  if (value === null || value === undefined) return null;
+  if (typeof value === 'number') return value === -99 ? null : value;
+  const text = String(value).trim();
+  if (!text || text === '-99' || text === '-99.0' || text === '-99.00') return null;
+  return value;
+}
+function cleanNumber(value) {
+  const v = cleanValue(value);
+  if (v === null) return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
 }
 function longitudeText(v) {
   const n = Math.round(v);
@@ -1305,14 +1357,28 @@ function selectCountry(f, fly = true) {
   $('countryCard').hidden = false;
   $('emptySelection').hidden = true;
   $('countryName').textContent = f.name;
-  $('countryRegion').textContent = f.properties.CONTINENT || 'World';
+  $('countryRegion').textContent = f.continent || 'World';
   $('countryArea').textContent = formatArea(f.area);
-  const population = Number(f.properties.POP_EST);
-  const year = Number(f.properties.POP_YEAR);
-  $('populationLabel').textContent = year > 1900 ? `Population estimate · ${year}` : 'Population estimate';
-  $('countryPopulation').textContent = population >= 0 && Number.isFinite(population) ? formatNumber(population) : 'Not available';
-  $('countryType').textContent = f.properties.TYPE || 'Map entity';
-  $('countrySovereignty').textContent = f.properties.SOVEREIGNT || 'Not specified';
+  const regionText = [f.continent, f.subregion].filter(Boolean).join(' · ');
+  $('countryContinent').textContent = regionText;
+  $('rowContinent').hidden = !regionText;
+  const isoText = [f.isoA2, f.isoA3].filter(Boolean).join(' · ');
+  $('countryIso').textContent = isoText;
+  $('rowIso').hidden = !isoText;
+  const hasPopulation = typeof f.population === 'number' && f.population >= 0;
+  $('populationLabel').textContent = f.populationYear && f.populationYear > 1900 ? `Population estimate · ${f.populationYear}` : 'Population estimate';
+  $('countryPopulation').textContent = hasPopulation ? (f.population === 0 ? 'No resident population recorded' : formatNumber(f.population)) : '';
+  $('rowPopulation').hidden = !hasPopulation;
+  const hasGdp = typeof f.gdp === 'number' && f.gdp > 0;
+  $('gdpLabel').textContent = f.gdpYear && f.gdpYear > 1900 ? `GDP estimate · USD millions · ${f.gdpYear}` : 'GDP estimate · USD millions';
+  $('countryGdp').textContent = hasGdp ? formatNumber(f.gdp, 1) : '';
+  $('rowGdp').hidden = !hasGdp;
+  $('countryEconomy').textContent = f.economy || '';
+  $('rowEconomy').hidden = !f.economy;
+  $('countryIncome').textContent = f.incomeGroup || '';
+  $('rowIncome').hidden = !f.incomeGroup;
+  $('countryType').textContent = f.entityType || 'Map entity';
+  $('countrySovereignty').textContent = f.sovereignty || 'Not specified';
   $('countrySelect').value = f.key;
   $('countrySearch').value = '';
   $('results').hidden = true;
@@ -1342,6 +1408,20 @@ function prepareData(data) {
     f.properties = p;
     f.name = p.NAME_EN || p.ADMIN || p.NAME || `Map entity ${i + 1}`;
     f.key = `country-${i}`;
+    f.continent = cleanValue(p.CONTINENT);
+    f.subregion = cleanValue(p.SUBREGION);
+    f.isoA2 = cleanValue(p.ISO_A2) || cleanValue(p.ISO_A2_EH);
+    f.isoA3 = cleanValue(p.ISO_A3) || cleanValue(p.ISO_A3_EH);
+    const rawPopulation = cleanNumber(p.POP_EST);
+    f.population = rawPopulation !== null && rawPopulation >= 0 ? rawPopulation : null;
+    f.populationYear = cleanNumber(p.POP_YEAR);
+    const rawGdp = cleanNumber(p.GDP_MD);
+    f.gdp = rawGdp !== null && rawGdp > 0 ? rawGdp : null;
+    f.gdpYear = cleanNumber(p.GDP_YEAR);
+    f.economy = cleanValue(p.ECONOMY);
+    f.incomeGroup = cleanValue(p.INCOME_GRP);
+    f.entityType = cleanValue(p.TYPE);
+    f.sovereignty = cleanValue(p.SOVEREIGNT);
     f.area = geo.geoArea(f) * EARTH_RADIUS * EARTH_RADIUS;
     f.bounds = geo.geoBounds(f);
     const lx = p.LABEL_X, ly = p.LABEL_Y;
@@ -1349,7 +1429,8 @@ function prepareData(data) {
       ? [lx, ly] : geo.geoCentroid(f);
     if (!f.center.every(Number.isFinite)) f.center = [0, 0];
     f.color = palette[p.CONTINENT] || '#91a69a';
-    f.search = normalizeText([f.name, p.ADMIN, p.NAME, p.ISO_A2, p.ISO_A3, p.ADM0_A3].filter(Boolean).join(' '));
+    f.search = normalizeText([f.name, p.ADMIN, p.NAME, f.isoA2, f.isoA3, cleanValue(p.ISO_A2_EH), cleanValue(p.ISO_A3_EH), p.ADM0_A3, f.continent, f.subregion]
+      .filter(v => v !== null && v !== undefined && v !== '').join(' '));
   });
   features.sort((a, b) => a.name.localeCompare(b.name));
   paintOrder = [...features].sort((a, b) => b.area - a.area);
@@ -1389,6 +1470,8 @@ function prepareData(data) {
   $('compareA').value = 'continent-Africa';
   const greenland = features.find(f => f.properties.ADM0_A3 === 'GRL' || f.name === 'Greenland');
   $('compareB').value = greenland ? greenland.key : features[0].key;
+  const africaPresetBtn = document.querySelector('[data-preset="africa"]');
+  if (africaPresetBtn) africaPresetBtn.classList.add('active');
 }
 function drawComparison() {
   if (!state.ready || state.tab !== 'compare') return;
@@ -1559,7 +1642,7 @@ async function boot() {
     document.querySelectorAll('[data-ready]').forEach(control => control.disabled = false);
     $('loading').hidden = true;
     $('viewer').setAttribute('aria-busy', 'false');
-    $('dataStatus').textContent = `${features.length} map entities · Natural Earth`;
+    $('dataStatus').textContent = `${features.length} map entities · Natural Earth 1:50m · pinned ${NATURAL_EARTH_COMMIT.slice(0, 7)}`;
     mapDirty = true;
     textureDirty = true;
     resize();
@@ -1783,14 +1866,35 @@ $('compareSelected').addEventListener('click', () => {
   $('compareA').value = state.selected.key;
   setTab('compare');
 });
-$('compareA').addEventListener('change', drawComparison);
-$('compareB').addEventListener('change', drawComparison);
-$('africaPreset').addEventListener('click', () => {
-  $('compareA').value = 'continent-Africa';
-  const greenland = features.find(f => f.properties.ADM0_A3 === 'GRL' || f.name === 'Greenland');
-  if (greenland) $('compareB').value = greenland.key;
+function findFeatureByCode(code) {
+  return features.find(f => f.properties.ADM0_A3 === code || f.properties.ISO_A3 === code || f.properties.ISO_A3_EH === code || f.properties.SOV_A3 === code || f.name === code);
+}
+const SIZE_PRESETS = {
+  africa: () => ({a: 'continent-Africa', b: findFeatureByCode('GRL')}),
+  canada: () => ({a: findFeatureByCode('CAN'), b: findFeatureByCode('GRL')}),
+  china: () => ({a: findFeatureByCode('CHN'), b: findFeatureByCode('GRL')}),
+  australia: () => ({a: findFeatureByCode('AUS'), b: findFeatureByCode('GRL')}),
+  india: () => ({a: findFeatureByCode('IND'), b: findFeatureByCode('GRL')}),
+  japan: () => ({a: findFeatureByCode('JPN'), b: findFeatureByCode('GRL')})
+};
+function clearPresetActive() {
+  document.querySelectorAll('[data-preset]').forEach(btn => btn.classList.remove('active'));
+}
+function applyPreset(name) {
+  const preset = SIZE_PRESETS[name] && SIZE_PRESETS[name]();
+  if (!preset) return;
+  const aKey = typeof preset.a === 'string' ? preset.a : (preset.a && preset.a.key);
+  const bKey = preset.b && preset.b.key;
+  if (aKey && entities.has(aKey)) $('compareA').value = aKey;
+  if (bKey && entities.has(bKey)) $('compareB').value = bKey;
+  clearPresetActive();
+  const active = document.querySelector(`[data-preset="${name}"]`);
+  if (active) active.classList.add('active');
   drawComparison();
-});
+}
+$('compareA').addEventListener('change', () => { clearPresetActive(); drawComparison(); });
+$('compareB').addEventListener('change', () => { clearPresetActive(); drawComparison(); });
+document.querySelectorAll('[data-preset]').forEach(btn => btn.addEventListener('click', () => applyPreset(btn.dataset.preset)));
 document.querySelectorAll('[data-tab]').forEach(button => {
   button.addEventListener('click', () => setTab(button.dataset.tab));
   button.addEventListener('keydown', event => {
