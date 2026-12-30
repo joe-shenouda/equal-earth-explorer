@@ -5,17 +5,6 @@
 <script>
 window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
-gtag('consent', 'default', {
-  analytics_storage: 'denied',
-  ad_storage: 'denied',
-  ad_user_data: 'denied',
-  ad_personalization: 'denied'
-});
-try {
-  if (localStorage.getItem('ee-analytics') === 'granted') {
-    gtag('consent', 'update', {analytics_storage: 'granted'});
-  }
-} catch {}
 gtag('js', new Date());
 gtag('config', 'G-DYDFW7EL6L');
 </script>
@@ -287,19 +276,9 @@ gtag('config', 'G-DYDFW7EL6L');
   <div class="footer-links">
     <a href="https://www.linkedin.com/in/josephshenouda/" target="_blank" rel="noopener noreferrer" aria-label="Author LinkedIn profile">LinkedIn</a>
     <button id="sourcesButton">Sources</button>
-    <button id="privacyButton">Analytics</button>
   </div>
 <footer class="site-related-footer" style="border-top:1px solid rgba(128,130,140,.25);max-width:960px;margin:3rem auto 0;padding:1.2rem 1rem 2.5rem;font-size:.78rem;line-height:1.9"><p class="related-work" style="margin:.9rem 0 0;line-height:1.9"><strong>Also published on shenouda.nl:</strong> <a style="display:inline" href="https://www.shenouda.nl/threat-actor/">Threat Actor Intelligence Platform</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/comparison/">CTI Directory & Pricing Explorer</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/cti-handbook/">Cyber Intel Handbook</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/cyber-intel-en/">The Epic CTI Handbook</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/2025-breach-audit/">2025 Global Corporate Breach Audit</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/cybersecurity-essentials/">Cybersecurity Essentials, Master Edition</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/red-blue-purple-team/">Red Blue Purple Teaming Strategy</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/zen-osi-model/">The ZEN OSI Model</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/index.html">Cyber Consult</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/joe-shenouda-consult/">Insights &amp; Advisory</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/projects/">All 213 projects</a></p></footer>
   </footer>
-</div>
-
-<div id="privacy" role="dialog" aria-labelledby="privacyTitle" hidden>
-  <h2 id="privacyTitle">Optional analytics</h2>
-  <p>Google Analytics helps measure visits. Analytics storage is denied unless you allow it. Google may still receive consent-mode signals without analytics cookies.</p>
-  <div class="action-row">
-    <button id="denyAnalytics">No thanks</button>
-    <button id="allowAnalytics">Allow analytics</button>
-  </div>
 </div>
 
 <div class="sr-only" id="live" role="status" aria-live="polite"></div>

@@ -1211,30 +1211,6 @@ document.addEventListener('fullscreenchange', () => {
   resize();
 });
 $('retry').addEventListener('click', boot);
-function analyticsPreference(value) {
-  try { localStorage.setItem('ee-analytics', value); } catch {}
-  window.gtag('consent', 'update', {analytics_storage: value});
-  $('privacy').hidden = true;
-  $('privacyButton').focus();
-  announce(value === 'granted' ? 'Analytics storage allowed.' : 'Analytics storage denied.');
-}
-$('allowAnalytics').addEventListener('click', () => analyticsPreference('granted'));
-$('denyAnalytics').addEventListener('click', () => analyticsPreference('denied'));
-$('privacyButton').addEventListener('click', () => {
-  $('privacy').hidden = false;
-  $('denyAnalytics').focus();
-});
-$('privacy').addEventListener('keydown', event => {
-  if (event.key === 'Escape') {
-    $('privacy').hidden = true;
-    $('privacyButton').focus();
-  }
-});
-try {
-  if (!localStorage.getItem('ee-analytics')) $('privacy').hidden = false;
-} catch {
-  $('privacy').hidden = false;
-}
 globeCanvas.addEventListener('webglcontextlost', event => {
   event.preventDefault();
   gl = null;

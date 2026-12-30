@@ -18,7 +18,7 @@ See the world fairly: explore a 3D globe and the Equal Earth equal-area map, com
 - **Size lab**: compare two places side by side at the same scale with their area ratio and six presets: Africa × Greenland (≈14×), Canada × Greenland, China × Greenland, Australia × Greenland, India × Greenland and Japan × Greenland. Ratios are computed live from generalized spherical polygon areas.
 - **Distortion lens**: 4° spherical circles shown on Equal Earth (area preserved), Mercator (areas inflate toward the poles, clipped at ±85.05°) and the 3D globe, with an optional equal-area circle overlay.
 - **The story and sourced explainers**: how Equal Earth was designed in 2018 by Bojan Šavrič, Tom Patterson and Bernhard Jenny, what equal area does and does not promise, how to read the Natural Earth fields and sentinel handling, Mercator versus Equal Earth in the distortion lens, how the size lab computes ratios, and a sources panel. Every explainer links to primary sources inline.
-- **Privacy and accessibility**: optional analytics consent stored in `localStorage` (`ee-analytics`), skip link, ARIA labels, reduced-motion support, mobile layout and touch gestures.
+- **Privacy and accessibility**: Google Analytics (GA4) loads directly without a consent dialog, with a skip link, ARIA labels, reduced-motion support, mobile layout and touch gestures.
 
 ## Runtime data and libraries
 
