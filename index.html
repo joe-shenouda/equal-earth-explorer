@@ -1,0 +1,1855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-DYDFW7EL6L"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('consent', 'default', {
+  analytics_storage: 'denied',
+  ad_storage: 'denied',
+  ad_user_data: 'denied',
+  ad_personalization: 'denied'
+});
+try {
+  if (localStorage.getItem('ee-analytics') === 'granted') {
+    gtag('consent', 'update', {analytics_storage: 'granted'});
+  }
+} catch {}
+gtag('js', new Date());
+gtag('config', 'G-DYDFW7EL6L');
+</script>
+
+<link rel="canonical" href="https://www.shenouda.nl/equal-earth/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#09131c">
+<meta name="description" content="Explore a 3D globe and the Equal Earth map. Discover countries, compare their real relative areas, and understand map distortion.">
+<title>Equal Earth Explorer — A World in Proportion</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #09131c;
+  --panel: #111f29;
+  --panel-soft: #152732;
+  --line: #2c414e;
+  --text: #f3f0e7;
+  --muted: #b1c1ca;
+  --accent: #9de7d3;
+  --gold: #f2c98a;
+  --radius: 18px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+body {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+}
+button, input, select { font: inherit; }
+button, a, input, select { -webkit-tap-highlight-color: transparent; }
+button, select { cursor: pointer; }
+button {
+  color: var(--text);
+  background: var(--panel-soft);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  min-height: 44px;
+  padding: 9px 13px;
+  transition: background .18s, border-color .18s, transform .18s;
+}
+button:hover:not(:disabled) { background: #233d49; border-color: #6e9b9c; }
+button:active:not(:disabled) { transform: translateY(1px); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button.active, button[aria-pressed="true"] {
+  background: var(--accent);
+  color: #102b2a;
+  border-color: var(--accent);
+}
+a { color: var(--accent); text-underline-offset: 4px; }
+a:hover { color: white; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+input, select {
+  min-height: 44px;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: #0c1922;
+  color: var(--text);
+}
+input::placeholder { color: #92a8b6; }
+input[type="range"] { min-height: 30px; padding: 0; accent-color: var(--accent); cursor: ew-resize; }
+input[type="checkbox"] { width: 19px; min-height: 19px; accent-color: var(--accent); }
+label { display: block; color: var(--muted); font-size: 12px; margin-bottom: 7px; }
+h1, h2, h3, p { margin-top: 0; }
+p { line-height: 1.65; color: var(--muted); }
+h1 { font-size: clamp(29px, 2.6vw, 40px); line-height: 1.09; letter-spacing: -1.7px; margin-bottom: 14px; }
+h2 { font-size: 23px; letter-spacing: -.6px; margin-bottom: 12px; }
+h3 { font-size: 15px; margin-bottom: 10px; }
+small, .small { font-size: 12px; line-height: 1.6; }
+.eyebrow { color: var(--accent); font-size: 10px; letter-spacing: 2px; text-transform: uppercase; font-weight: 750; margin-bottom: 12px; }
+.muted { color: var(--muted); }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+  border: 0;
+}
+.skip {
+  position: fixed;
+  top: -100px;
+  left: 12px;
+  z-index: 100;
+  background: var(--accent);
+  color: #102b2a;
+  padding: 14px;
+}
+.skip:focus { top: 12px; }
+#app { height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
+header {
+  min-height: 76px;
+  padding: 12px 25px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  border-bottom: 1px solid #ffffff12;
+  z-index: 3;
+  background: #0a151e;
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand svg { width: 46px; height: 39px; color: var(--accent); }
+.brand strong { display: block; font-size: 18px; letter-spacing: -.4px; }
+.brand small { font-size: 9px; letter-spacing: 2.4px; color: var(--muted); }
+.author { display: flex; align-items: center; gap: 13px; font-size: 12px; }
+.author a { display: inline-flex; min-height: 44px; align-items: center; text-decoration: none; }
+.author .by { color: var(--muted); }
+.linkedin { border: 1px solid var(--line); border-radius: 10px; padding: 0 13px; font-weight: 800; }
+main { display: grid; grid-template-columns: 344px minmax(0, 1fr); min-height: 0; flex: 1; }
+aside {
+  min-height: 0;
+  margin: 16px 0 16px 16px;
+  background: linear-gradient(160deg, #172731, #0f1c26);
+  border: 1px solid #304651;
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 22px 80px #0003;
+  z-index: 2;
+}
+.panel-heading {
+  padding: 16px 19px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.panel-heading span { font-size: 10px; font-weight: 750; letter-spacing: 1.8px; color: var(--muted); }
+#collapse { display: none; min-height: 38px; padding: 5px 10px; }
+.panel-body { overflow-y: auto; overscroll-behavior: contain; padding: 0 19px 22px; scrollbar-width: thin; scrollbar-color: #456271 transparent; }
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; border-bottom: 1px solid var(--line); padding-bottom: 11px; margin-bottom: 22px; }
+.tabs button { padding: 7px 3px; font-size: 11px; background: transparent; border-color: transparent; border-radius: 8px; }
+.tabs button[aria-selected="true"] { background: #25443f; color: var(--accent); border-color: #416e61; }
+.tab-panel > :last-child { margin-bottom: 0; }
+.intro { font-size: 13px; }
+.stat-callout {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  background: linear-gradient(120deg, #243d38, #1b3035);
+  border: 1px solid #416257;
+  border-radius: 13px;
+  padding: 14px;
+  margin: 18px 0 23px;
+}
+.stat-callout strong { color: var(--gold); font-size: 34px; letter-spacing: -2px; white-space: nowrap; }
+.stat-callout span { color: #d2dfd9; font-size: 12px; line-height: 1.5; }
+.search-wrap { position: relative; }
+.search-wrap input { padding-left: 37px; }
+.search-icon { position: absolute; top: 12px; left: 13px; color: var(--accent); pointer-events: none; font-size: 17px; }
+#results { list-style: none; margin: 7px 0 0; padding: 0; max-height: 185px; overflow-y: auto; border-radius: 10px; }
+#results button { width: 100%; text-align: left; border-radius: 0; border-bottom: 0; font-size: 12px; }
+#results button small { display: block; color: var(--muted); font-size: 10px; }
+#searchMessage { margin: 7px 0; font-size: 12px; }
+.directory { margin-top: 12px; }
+.directory select { font-size: 12px; }
+.country-card { margin-top: 22px; padding-top: 21px; border-top: 1px solid var(--line); }
+.country-card h2 { margin: 4px 0 16px; }
+.country-kicker { color: var(--gold); font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; }
+dl { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 12px; margin: 0 0 16px; }
+dt { color: var(--muted); font-size: 10px; margin-bottom: 6px; }
+dd { margin: 0; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.empty-note { margin-top: 20px; font-size: 12px; }
+.action-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.action-row button { flex: 1; font-size: 12px; }
+.compare-fields { display: grid; gap: 13px; margin: 19px 0 10px; }
+#comparison { display: block; width: 100%; height: 185px; border: 1px solid var(--line); border-radius: 13px; background: #0b1922; margin: 14px 0; }
+.compare-key { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 11px; }
+.compare-key strong { display: block; margin-bottom: 4px; }
+.compare-key span { color: var(--muted); }
+#compareNameA { color: var(--accent); }
+#compareNameB { color: var(--gold); }
+.ratio { padding: 14px; border-radius: 12px; background: #1f353a; margin: 15px 0; color: var(--text); font-size: 15px; line-height: 1.5; }
+.note { border-left: 2px solid #739d97; padding-left: 12px; font-size: 12px; }
+.toggle-label { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text); margin: 19px 0; }
+.legend { display: flex; gap: 9px; align-items: center; font-size: 12px; color: var(--muted); margin: 15px 0; }
+.legend i { display: inline-block; width: 18px; height: 18px; border: 1px solid var(--gold); border-radius: 50%; background: #f2c98a22; }
+.story section { margin: 23px 0; }
+.story p, .story li { font-size: 12px; line-height: 1.8; color: var(--muted); }
+.story ul { padding-left: 18px; }
+.story li { margin-bottom: 10px; }
+details { border-top: 1px solid var(--line); padding: 15px 0; }
+summary { cursor: pointer; font-size: 13px; min-height: 30px; font-weight: 650; }
+.sources a { overflow-wrap: anywhere; }
+#viewer {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 51% 46%, #19495333 0, #102b3022 35%, transparent 66%),
+    radial-gradient(1px 1px at 8% 24%, #b6d7da88 90%, transparent),
+    radial-gradient(1px 1px at 22% 78%, #b6d7da88 90%, transparent),
+    radial-gradient(1px 1px at 73% 18%, #b6d7da88 90%, transparent),
+    radial-gradient(1px 1px at 83% 74%, #b6d7da88 90%, transparent),
+    radial-gradient(1px 1px at 94% 43%, #b6d7da88 90%, transparent),
+    radial-gradient(1px 1px at 36% 8%, #b6d7da55 90%, transparent),
+    #09131c;
+}
+#globe, #scene { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+#scene { touch-action: none; cursor: grab; }
+#scene.dragging { cursor: grabbing; }
+#scene.pointing { cursor: pointer; }
+.view-toolbar {
+  position: absolute;
+  top: 18px;
+  left: 22px;
+  right: 22px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  z-index: 3;
+  pointer-events: none;
+}
+.view-toolbar > * { pointer-events: auto; }
+.segment { display: flex; gap: 3px; padding: 4px; border: 1px solid #3b535b; background: #11212bdc; border-radius: 14px; backdrop-filter: blur(12px); }
+.segment button { border: 0; background: transparent; min-height: 38px; font-size: 12px; padding: 8px 15px; }
+.segment button[aria-pressed="true"] { background: var(--accent); color: #102b2a; }
+.view-actions { display: flex; gap: 6px; }
+.view-actions button { background: #13242dde; backdrop-filter: blur(12px); }
+.view-actions button[aria-pressed="true"] { background: var(--accent); }
+#labelButton { font-size: 12px; }
+#fullscreen { font-size: 22px; padding: 4px 12px; }
+.zoom-stack {
+  position: absolute;
+  right: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  gap: 7px;
+  z-index: 3;
+}
+.zoom-stack button { width: 44px; height: 44px; padding: 0; background: #12232dde; font-size: 22px; backdrop-filter: blur(12px); }
+.zoom-stack #home { font-size: 18px; }
+#zoomReadout { text-align: center; color: var(--muted); font-size: 10px; padding-top: 5px; }
+.view-bottom { position: absolute; bottom: 17px; left: 22px; right: 80px; pointer-events: none; z-index: 2; }
+#modeTitle { font-size: 10px; text-transform: uppercase; letter-spacing: 1.9px; color: var(--accent); margin-bottom: 5px; }
+#modeNote { font-size: 11px; color: var(--muted); max-width: 570px; line-height: 1.5; }
+.meridian {
+  position: absolute;
+  left: 50%;
+  bottom: 77px;
+  transform: translateX(-50%);
+  width: min(300px, calc(100% - 130px));
+  background: #11212beb;
+  border: 1px solid var(--line);
+  padding: 11px 14px 7px;
+  border-radius: 13px;
+  z-index: 3;
+  backdrop-filter: blur(12px);
+}
+.meridian label { display: flex; justify-content: space-between; font-size: 10px; margin: 0; gap: 10px; }
+.meridian output { color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#tooltip {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  max-width: 220px;
+  padding: 9px 12px;
+  background: #edf5e9;
+  color: #152d2d;
+  border-radius: 9px;
+  font-size: 12px;
+  box-shadow: 0 5px 24px #0006;
+}
+#loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #09131ca8;
+  z-index: 6;
+}
+.loading-card { text-align: center; width: min(340px, calc(100% - 38px)); padding: 25px; border-radius: 17px; border: 1px solid var(--line); background: #11222df2; }
+.loading-card h2 { font-size: 18px; }
+.loading-card p { font-size: 12px; margin-bottom: 15px; }
+.loader { width: 34px; height: 34px; border: 2px solid #365151; border-top-color: var(--accent); border-radius: 50%; margin: 0 auto 18px; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+#notice {
+  position: absolute;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 40px);
+  padding: 10px 14px;
+  border: 1px solid #5c746a;
+  background: #1a322deF;
+  border-radius: 10px;
+  font-size: 12px;
+  z-index: 7;
+  text-align: center;
+}
+footer {
+  min-height: 42px;
+  padding: 0 22px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+  border-top: 1px solid #ffffff12;
+  color: var(--muted);
+  font-size: 10px;
+  background: #0a151e;
+  z-index: 4;
+}
+footer a { text-decoration: none; }
+.footer-links { display: flex; align-items: center; gap: 13px; }
+footer button { border: 0; background: transparent; padding: 4px 0; min-height: 42px; color: var(--muted); font-size: 10px; }
+#privacy {
+  position: fixed;
+  bottom: 54px;
+  right: 18px;
+  width: min(350px, calc(100% - 36px));
+  border: 1px solid #608076;
+  border-radius: 15px;
+  padding: 19px;
+  background: #152c30;
+  z-index: 20;
+  box-shadow: 0 15px 60px #0009;
+}
+#privacy p { font-size: 12px; margin-bottom: 12px; }
+#privacy h2 { font-size: 16px; }
+#privacy .action-row button { font-size: 12px; }
+noscript { position: fixed; inset: 80px 20px auto; background: #613c2d; padding: 25px; z-index: 100; }
+@media (min-width: 1600px) {
+  main { grid-template-columns: 390px minmax(0,1fr); }
+  aside { margin: 24px 0 24px 24px; }
+  .panel-body { padding: 0 24px 25px; }
+  .panel-heading { padding: 20px 24px 15px; }
+  .intro { font-size: 14px; }
+}
+@media (max-width: 760px) {
+  header { min-height: 61px; padding: 7px 13px; gap: 8px; }
+  .brand { gap: 8px; }
+  .brand svg { width: 32px; height: 30px; }
+  .brand strong { font-size: 15px; }
+  .brand small { font-size: 7px; letter-spacing: 1.6px; }
+  .author { font-size: 10px; gap: 8px; }
+  .author .by { display: none; }
+  .linkedin { padding: 0 10px; }
+  main { display: flex; flex-direction: column; }
+  #viewer { order: 0; flex: 1; min-height: 170px; }
+  aside { order: 1; flex: 0 0 auto; max-height: 39dvh; margin: 0 9px 8px; border-radius: 16px; }
+  .panel-heading { padding: 6px 13px; min-height: 47px; }
+  #collapse { display: block; min-height: 38px; font-size: 11px; }
+  .panel-body { padding: 0 15px 18px; }
+  .tabs { margin-bottom: 15px; padding-bottom: 7px; position: sticky; top: 0; background: #14242e; z-index: 2; }
+  aside.collapsed .panel-body { display: none; }
+  h1 { font-size: 30px; }
+  .stat-callout { margin: 13px 0 17px; padding: 10px 12px; }
+  .stat-callout strong { font-size: 29px; }
+  .view-toolbar { top: 10px; left: 11px; right: 11px; gap: 6px; }
+  .segment { padding: 3px; }
+  .segment button { font-size: 11px; padding: 8px 11px; }
+  .view-actions { gap: 4px; }
+  #labelButton { padding: 7px 10px; }
+  #fullscreen { padding: 4px 10px; }
+  .zoom-stack { right: 11px; gap: 5px; top: 51%; }
+  .zoom-stack button { width: 40px; height: 44px; }
+  #zoomReadout { display: none; }
+  .view-bottom { bottom: 10px; left: 13px; right: 55px; }
+  #modeTitle { font-size: 8px; letter-spacing: 1.2px; }
+  #modeNote { font-size: 9px; }
+  .meridian { bottom: 59px; padding: 6px 11px 1px; width: min(250px, calc(100% - 95px)); }
+  .meridian label { font-size: 9px; }
+  footer { min-height: 35px; padding: 0 12px; font-size: 9px; gap: 8px; }
+  footer button { min-height: 35px; font-size: 9px; }
+  .footer-links { gap: 10px; }
+  #dataStatus { display: none; }
+  .footer-author { white-space: nowrap; }
+  #privacy { bottom: 45px; }
+  #notice { top: 66px; font-size: 11px; }
+}
+@media (max-width: 380px) {
+  .author .linkedin { display: none; }
+  #labelButton { padding: 7px 8px; }
+  .segment button { padding: 8px 9px; }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  header { min-height: 52px; padding-top: 3px; padding-bottom: 3px; }
+  main { display: grid; grid-template-columns: 280px minmax(0,1fr); }
+  aside { order: initial; max-height: none; margin: 8px 0 8px 8px; }
+  #viewer { order: initial; }
+  .panel-heading { min-height: 36px; padding: 7px 13px; }
+  #collapse { display: none; }
+  aside.collapsed .panel-body { display: block; }
+  .view-bottom { bottom: 7px; }
+  .meridian { bottom: 58px; }
+  footer { min-height: 30px; }
+  footer button { min-height: 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Joseph Shenouda">
+    <meta property="og:title" content="Equal Earth Explorer — A World in Proportion">
+    <meta property="og:description" content="Explore a 3D globe and the Equal Earth map: compare countries' real relative areas and understand map distortion.">
+    <meta property="og:url" content="https://www.shenouda.nl/equal-earth/">
+    <meta property="og:image" content="https://www.shenouda.nl/og/v2/equal-earth.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Equal Earth Explorer — A World in Proportion">
+    <meta name="twitter:description" content="Explore a 3D globe and the Equal Earth map: compare countries' real relative areas and understand map distortion.">
+    <meta name="twitter:image" content="https://www.shenouda.nl/og/v2/equal-earth.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Equal Earth Explorer — A World in Proportion", "url": "https://www.shenouda.nl/equal-earth/", "description": "Explore a 3D globe and the Equal Earth map. Discover countries, compare their real relative areas, and understand map distortion.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "inLanguage": "en", "author": {"@type": "Person", "name": "Joseph Shenouda", "url": "https://www.shenouda.nl/"}, "publisher": {"@type": "Person", "name": "Joseph Shenouda", "url": "https://www.shenouda.nl/"}, "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}</script>
+</head>
+<body>
+<a class="skip" href="#countrySearch">Skip to country search</a>
+<div id="app">
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 60 44" fill="none" aria-hidden="true">
+      <ellipse cx="30" cy="22" rx="28" ry="19" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M2 22h56M7 12h46M7 32h46M30 3v38M18 5c-9 11-9 23 0 34M42 5c9 11 9 23 0 34" stroke="currentColor" stroke-opacity=".65"/>
+    </svg>
+    <div><strong>Equal Earth</strong><small>A WORLD IN PROPORTION</small></div>
+  </div>
+  <div class="author">
+    <span class="by">An explorer by</span>
+    <a href="https://www.shenouda.nl" target="_blank" rel="noopener noreferrer">Joseph Shenouda</a>
+    <a class="linkedin" href="https://www.linkedin.com/in/josephshenouda/" target="_blank" rel="noopener noreferrer" aria-label="Author on LinkedIn">in</a>
+  </div>
+</header>
+<main>
+  <aside id="panel" aria-label="Explorer tools">
+    <div class="panel-heading">
+      <span>THE PLANET, RECONSIDERED</span>
+      <button id="collapse" aria-expanded="true" aria-controls="panelBody">Hide panel ↓</button>
+    </div>
+    <div class="panel-body" id="panelBody">
+      <div class="tabs" role="tablist" aria-label="Explorer sections">
+        <button id="tab-discover" role="tab" aria-selected="true" aria-controls="discover" data-tab="discover">Discover</button>
+        <button id="tab-compare" role="tab" aria-selected="false" aria-controls="compare" data-tab="compare" tabindex="-1">Size lab</button>
+        <button id="tab-lens" role="tab" aria-selected="false" aria-controls="lens" data-tab="lens" tabindex="-1">Distortion</button>
+        <button id="tab-story" role="tab" aria-selected="false" aria-controls="story" data-tab="story" tabindex="-1">The story</button>
+      </div>
+
+      <section id="discover" class="tab-panel" role="tabpanel" aria-labelledby="tab-discover">
+        <div class="eyebrow">A different perspective</div>
+        <h1>See the world.<br>Fairly.</h1>
+        <p class="intro">Explore a globe. Unfold your perspective with Equal Earth, a map that gives every place its fair share of space.</p>
+        <div class="stat-callout"><strong>≈14×</strong><span>Africa’s area compared with Greenland. Not what Mercator might have you think.</span></div>
+        <label for="countrySearch">Find a country or territory</label>
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input id="countrySearch" type="search" placeholder="Try Greenland, Ghana, Japan…" autocomplete="off" spellcheck="false" aria-controls="results" data-ready disabled>
+        </div>
+        <p id="searchMessage" role="status" hidden></p>
+        <ul id="results" aria-label="Country search results" hidden></ul>
+        <div class="directory">
+          <label for="countrySelect">Or browse the complete map directory</label>
+          <select id="countrySelect" data-ready disabled><option value="">Choose a country or territory</option></select>
+        </div>
+        <p id="emptySelection" class="empty-note">Click a country on the map or globe. Very small places are easier to reach through the directory.</p>
+        <article id="countryCard" class="country-card" hidden aria-label="Selected country">
+          <div class="country-kicker" id="countryRegion"></div>
+          <h2 id="countryName"></h2>
+          <dl>
+            <div><dt>Mapped area, approximate</dt><dd id="countryArea"></dd></div>
+            <div><dt id="populationLabel">Population estimate</dt><dd id="countryPopulation"></dd></div>
+            <div><dt>Map entity type</dt><dd id="countryType"></dd></div>
+            <div><dt>Dataset sovereignty field</dt><dd id="countrySovereignty"></dd></div>
+          </dl>
+          <div class="action-row">
+            <button id="compareSelected">Compare its size</button>
+            <button id="focusSelected">Fly here</button>
+          </div>
+          <p class="small muted" style="margin-top:12px">Areas are calculated from generalized boundaries on a sphere, not official national area statistics. Population estimates are dated, not live.</p>
+        </article>
+      </section>
+
+      <section id="compare" class="tab-panel" role="tabpanel" aria-labelledby="tab-compare" hidden>
+        <div class="eyebrow">01 / The size lab</div>
+        <h2>Same scale.<br>A different story.</h2>
+        <p class="small">These silhouettes use the same Equal Earth scale. Each is re-centered in longitude and moved into its own frame—never resized independently.</p>
+        <div class="compare-fields">
+          <div><label for="compareA">First place · mint</label><select id="compareA" data-ready disabled></select></div>
+          <div><label for="compareB">Second place · sand</label><select id="compareB" data-ready disabled></select></div>
+        </div>
+        <button id="africaPreset" data-ready disabled style="width:100%">The Africa × Greenland reality check</button>
+        <canvas id="comparison" role="img" aria-label="Equal Earth silhouettes at identical scale"></canvas>
+        <div class="compare-key">
+          <div><strong id="compareNameA">—</strong><span id="compareAreaA">—</span></div>
+          <div><strong id="compareNameB">—</strong><span id="compareAreaB">—</span></div>
+        </div>
+        <div id="ratio" class="ratio" role="status">Loading comparison data…</div>
+        <p class="note">Equal area does not mean identical shape. Very unequal comparisons can make the smaller place almost invisible—that is the honest scale.</p>
+      </section>
+
+      <section id="lens" class="tab-panel" role="tabpanel" aria-labelledby="tab-lens" hidden>
+        <div class="eyebrow">02 / The distortion lens</div>
+        <h2>What is your<br>map changing?</h2>
+        <p class="small">Every gold outline begins as a spherical circle with the same 4° angular radius. Compare what different views do to it.</p>
+        <label class="toggle-label"><input id="lensToggle" type="checkbox" data-ready disabled> Show equal-area circles</label>
+        <label for="lensProjection">Inspect a view</label>
+        <select id="lensProjection">
+          <option value="equal">Equal Earth · area preserved</option>
+          <option value="mercator">Mercator · angles preserved locally</option>
+          <option value="globe">3D globe · perspective foreshortening</option>
+        </select>
+        <div class="legend"><i></i><span>Same surface area before projection</span></div>
+        <p id="lensExplanation" class="note">On Equal Earth, circle shapes change but their projected areas remain equal.</p>
+        <p class="small">On Mercator, areas inflate toward the poles. This view is clipped at approximately ±85.05° latitude; the actual poles are infinitely far away.</p>
+        <p class="small">These finite circles are an intuitive distortion demonstration, rather than infinitesimal Tissot indicatrices.</p>
+      </section>
+
+      <section id="story" class="tab-panel story" role="tabpanel" aria-labelledby="tab-story" hidden>
+        <div class="eyebrow">A map with a purpose</div>
+        <h2>A whole world.<br>No oversized egos.</h2>
+        <p>Equal Earth is an equal-area, pseudocylindrical world-map projection designed in 2018 by Bojan Šavrič, Tom Patterson, and Bernhard Jenny.</p>
+        <p>Inspired by Robinson’s balanced appearance, it preserves relative areas. Africa occupies about fourteen times the map area of Greenland, just as it does on Earth.</p>
+        <section>
+          <h3>A globe is not an Equal Earth projection</h3>
+          <p>A globe models a spherical Earth. Its visible surface is foreshortened near the edge when rendered on your screen. Switch to the flat Equal Earth view to make on-screen area comparisons.</p>
+          <p>No flat world map can simultaneously preserve area, shape, distance, and direction. Equal Earth chooses area, while retaining an approachable world-map outline.</p>
+        </section>
+        <section>
+          <div class="eyebrow">03 / Move the map’s seam</div>
+          <h3>There is no compulsory center</h3>
+          <p>In either flat view, use the central-meridian slider below the map. Put the Pacific, Africa, or your own home at the center. The seam moves; Equal Earth’s area-preserving property does not.</p>
+          <button id="tryMeridian">Try a Pacific-centered map</button>
+        </section>
+        <details open>
+          <summary>About this explorer and its data</summary>
+          <p>This is an independent interactive explorer, not a reproduction of the Equal Earth Wall Map. It uses Natural Earth’s generalized 1:50 million country boundaries and associated attributes.</p>
+          <p>The directory covers the entities provided by that dataset, including countries, territories, and disputed areas. Tiny places may require directory selection. Labels are collision-managed; zoom in or select a place to reveal its name.</p>
+          <p>Boundaries and sovereignty labels reflect the source dataset and do not express an endorsement. Continent comparisons group entities using Natural Earth’s continent field.</p>
+          <p>The spherical Equal Earth implementation comes from D3 Geo. The globe is a native WebGL rendering of a mathematically defined 3D sphere, not satellite imagery or terrain.</p>
+        </details>
+        <details class="sources" id="sourcesDetails">
+          <summary>Projection references and wall-map sources</summary>
+          <ul>
+            <li><a href="https://observablehq.com/@d3/equal-earth" target="_blank" rel="noopener noreferrer">D3 / Observable: Equal Earth</a> — projection demonstration and implementation reference.</li>
+            <li><a href="https://proj4.org/en/stable/operations/projections/eqearth.html" target="_blank" rel="noopener noreferrer">PROJ: Equal Earth</a> — classification, parameters, and spherical/ellipsoidal support.</li>
+            <li><a href="https://github.com/OSUCartography/JMapProjLib" target="_blank" rel="noopener noreferrer">OSU Cartography: JMapProjLib</a> — Java projection-library reference; not used as this app’s runtime.</li>
+            <li><a href="https://equal-earth.com/data-sources.html" target="_blank" rel="noopener noreferrer">Equal Earth Wall Map: data sources</a> — the original wall map’s source account.</li>
+            <li><a href="https://doi.org/10.1080/13658816.2018.1504949" target="_blank" rel="noopener noreferrer">The Equal Earth map projection</a> — Šavrič, Patterson, and Jenny.</li>
+          </ul>
+          <h3>Sources named by the wall-map page</h3>
+          <p>These are attributed as described by that page. Their underlying content has not been independently reviewed for this explorer; some historical URLs may redirect or no longer work.</p>
+          <ul>
+            <li><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a> — vector features and Manual Shaded Relief of the World.</li>
+            <li><a href="https://shadedrelief.com/manual_relief/" target="_blank" rel="noopener noreferrer">Manual Shaded Relief documentation</a> — background on the wall map’s relief source. Relief is not used here.</li>
+            <li><a href="https://www.cia.gov/library/publications/the-world-factbook/docs/refmaps.html" target="_blank" rel="noopener noreferrer">CIA World Political Map / historical reference maps URL</a> — primary place-name reference for the wall map.</li>
+            <li><a href="https://geonames.nga.mil/gns/html/index.html" target="_blank" rel="noopener noreferrer">NGA GEOnet Names Server / historical URL</a> — place-name spellings.</li>
+            <li><a href="https://www.state.gov/s/inr/rls/10543.htm" target="_blank" rel="noopener noreferrer">U.S. Department of State historical fact sheet</a> — dependencies and areas of special sovereignty.</li>
+            <li><a href="https://www.wikipedia.org/" target="_blank" rel="noopener noreferrer">Wikipedia</a> — mountain elevations in the wall map, not in this explorer.</li>
+          </ul>
+          <h3>Runtime data and library</h3>
+          <ul>
+            <li><a href="https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_50m_admin_0_countries.geojson" target="_blank" rel="noopener noreferrer">Natural Earth country GeoJSON</a> — public-domain cartographic data.</li>
+            <li><a href="https://github.com/d3/d3-geo" target="_blank" rel="noopener noreferrer">D3 Geo</a> — ISC-licensed projection and spherical-geometry library.</li>
+          </ul>
+        </details>
+        <details>
+          <summary>Controls and accessibility</summary>
+          <p>Drag to rotate the globe or pan a map. Scroll or pinch to zoom. Use +, −, and reset on the right. When the map canvas is focused, arrow keys move the view, +/− zoom, and Home resets.</p>
+          <p>Country search, its result buttons, and the complete directory provide keyboard alternatives to clicking the canvas. Reduced-motion preferences are respected.</p>
+        </details>
+      </section>
+    </div>
+  </aside>
+
+  <section id="viewer" aria-label="Interactive Earth viewer" aria-busy="true">
+    <canvas id="globe" aria-hidden="true"></canvas>
+    <canvas id="scene" tabindex="0" role="img" aria-label="Interactive globe. Drag to rotate, scroll to zoom, or use country search for accessible selection." aria-describedby="canvasHelp"></canvas>
+    <p id="canvasHelp" class="sr-only">Arrow keys move the view. Plus and minus zoom. Home resets. Use the country search or directory to select countries without a pointer.</p>
+
+    <div class="view-toolbar">
+      <div class="segment" role="group" aria-label="Earth view">
+        <button id="globeButton" aria-pressed="true">3D globe</button>
+        <button id="equalButton" aria-pressed="false">Equal Earth</button>
+      </div>
+      <div class="view-actions">
+        <button id="labelButton" aria-pressed="true" title="Toggle country labels">Aa</button>
+        <button id="fullscreen" title="Enter fullscreen" aria-label="Enter fullscreen">⛶</button>
+      </div>
+    </div>
+
+    <div class="zoom-stack" role="group" aria-label="View controls">
+      <button id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button>
+      <button id="zoomOut" aria-label="Zoom out" title="Zoom out">−</button>
+      <button id="home" aria-label="Reset view" title="Reset view">⌂</button>
+      <span id="zoomReadout">1.0×</span>
+    </div>
+
+    <div id="meridianControl" class="meridian" hidden>
+      <label for="meridian"><span>MOVE THE MAP’S SEAM</span><output id="meridianValue" for="meridian">0°</output></label>
+      <input id="meridian" type="range" min="-180" max="180" step="1" value="0" aria-label="Central meridian in degrees">
+    </div>
+
+    <div class="view-bottom">
+      <div id="modeTitle">A sphere, not a flat projection</div>
+      <div id="modeNote">Drag to orbit · Scroll or pinch to zoom · Select a country</div>
+    </div>
+
+    <div id="tooltip" hidden></div>
+    <div id="notice" role="status" hidden></div>
+    <div id="loading">
+      <div class="loading-card">
+        <div class="loader" id="spinner" aria-hidden="true"></div>
+        <h2 id="loadingTitle">Bringing the world together</h2>
+        <p id="loadingText" role="status">Loading the projection library and Natural Earth boundaries…</p>
+        <button id="retry" hidden>Try again</button>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <span class="footer-author">By <a href="https://www.shenouda.nl" target="_blank" rel="noopener noreferrer">Joseph Shenouda</a></span>
+  <span id="dataStatus">Natural Earth · loading boundaries</span>
+  <div class="footer-links">
+    <a href="https://www.linkedin.com/in/josephshenouda/" target="_blank" rel="noopener noreferrer" aria-label="Author LinkedIn profile">LinkedIn</a>
+    <button id="sourcesButton">Sources</button>
+    <button id="privacyButton">Analytics</button>
+  </div>
+<footer class="site-related-footer" style="border-top:1px solid rgba(128,130,140,.25);max-width:960px;margin:3rem auto 0;padding:1.2rem 1rem 2.5rem;font-size:.78rem;line-height:1.9"><p class="related-work" style="margin:.9rem 0 0;line-height:1.9"><strong>Also published on shenouda.nl:</strong> <a style="display:inline" href="https://www.shenouda.nl/threat-actor/">Threat Actor Intelligence Platform</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/comparison/">CTI Directory & Pricing Explorer</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/cti-handbook/">Cyber Intel Handbook</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/cyber-intel-en/">The Epic CTI Handbook</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/2025-breach-audit/">2025 Global Corporate Breach Audit</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/cybersecurity-essentials/">Cybersecurity Essentials, Master Edition</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/red-blue-purple-team/">Red Blue Purple Teaming Strategy</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/zen-osi-model/">The ZEN OSI Model</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/index.html">Cyber Consult</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/joe-shenouda-consult/">Insights &amp; Advisory</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/projects/">All 213 projects</a></p></footer>
+  </footer>
+</div>
+
+<div id="privacy" role="dialog" aria-labelledby="privacyTitle" hidden>
+  <h2 id="privacyTitle">Optional analytics</h2>
+  <p>Google Analytics helps measure visits. Analytics storage is denied unless you allow it. Google may still receive consent-mode signals without analytics cookies.</p>
+  <div class="action-row">
+    <button id="denyAnalytics">No thanks</button>
+    <button id="allowAnalytics">Allow analytics</button>
+  </div>
+</div>
+
+<div class="sr-only" id="live" role="status" aria-live="polite"></div>
+<noscript>This explorer needs JavaScript for its interactive globe and maps. Read about the projection at <a href="https://equal-earth.com">equal-earth.com</a>.</noscript>
+
+<script type="module">
+const $ = id => document.getElementById(id);
+const TAU = Math.PI * 2;
+const RAD = Math.PI / 180;
+const EARTH_RADIUS = 6371.0088;
+const sphere = {type: 'Sphere'};
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const mobileQuery = matchMedia('(max-width: 760px)');
+const palette = {
+  Africa: '#bd9563',
+  Asia: '#80957b',
+  Europe: '#82aaa3',
+  'North America': '#9aa879',
+  'South America': '#70a88c',
+  Oceania: '#b39b77',
+  Antarctica: '#adc0c6',
+  'Seven seas (open ocean)': '#859b9e'
+};
+const state = {
+  mode: 'globe',
+  lon: 15,
+  lat: 14,
+  meridian: 0,
+  zoom: 1,
+  panX: 0,
+  panY: 0,
+  labels: true,
+  lens: false,
+  selected: null,
+  hover: null,
+  tab: 'discover',
+  ready: false
+};
+let geo;
+let features = [];
+let paintOrder = [];
+let entities = new Map();
+let projection;
+let oceanPath;
+let graticulePath;
+let circlePaths = [];
+let labelOrder = [];
+let W = 1;
+let H = 1;
+let DPR = 1;
+let center = [0, 0];
+let baseRadius = 1;
+let mapDirty = true;
+let textureDirty = true;
+let pendingFrame = false;
+let animation = 0;
+let noticeTimer = 0;
+let searchTimer = 0;
+let hoverFrame = 0;
+let booting = false;
+let gl;
+let program;
+let texture;
+let uniforms;
+let textureCanvas;
+let textureContext;
+let textureWidth = 2048;
+let lastSearchResults = [];
+const scene = $('scene');
+const globeCanvas = $('globe');
+const context = scene.getContext('2d');
+const hitContext = document.createElement('canvas').getContext('2d');
+const compareContext = $('comparison').getContext('2d');
+const pointers = new Map();
+let gesture = null;
+
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function wrap(v) { return ((v + 180) % 360 + 360) % 360 - 180; }
+function normalizeText(v) { return String(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+function formatNumber(v, digits = 0) {
+  return new Intl.NumberFormat('en', {maximumFractionDigits: digits}).format(v);
+}
+function formatArea(v) {
+  if (!Number.isFinite(v)) return 'Not available';
+  if (v < 1) return `${formatNumber(v, 3)} km²`;
+  return `${formatNumber(v)} km²`;
+}
+function longitudeText(v) {
+  const n = Math.round(v);
+  return n === 0 ? '0°' : `${Math.abs(n)}°${n < 0 ? 'W' : 'E'}`;
+}
+function notify(text) {
+  clearTimeout(noticeTimer);
+  $('notice').textContent = text;
+  $('notice').hidden = false;
+  noticeTimer = setTimeout(() => $('notice').hidden = true, 4500);
+}
+function announce(text) { $('live').textContent = text; }
+function requestDraw() {
+  if (pendingFrame) return;
+  pendingFrame = true;
+  requestAnimationFrame(() => {
+    pendingFrame = false;
+    render();
+  });
+}
+function stopAnimation() {
+  cancelAnimationFrame(animation);
+  animation = 0;
+}
+function animateTo(values, duration = 650) {
+  stopAnimation();
+  if (reducedMotion.matches) {
+    Object.assign(state, values);
+    requestDraw();
+    return;
+  }
+  const start = {};
+  for (const key of Object.keys(values)) start[key] = state[key];
+  const began = performance.now();
+  const tick = now => {
+    const t = clamp((now - began) / duration, 0, 1);
+    const e = 1 - Math.pow(1 - t, 3);
+    for (const key of Object.keys(values)) state[key] = start[key] + (values[key] - start[key]) * e;
+    requestDraw();
+    if (t < 1) animation = requestAnimationFrame(tick);
+    else animation = 0;
+  };
+  animation = requestAnimationFrame(tick);
+}
+function computeLayout() {
+  center = [W / 2 - (mobileQuery.matches ? 5 : 8), H / 2 - (state.mode === 'globe' ? 0 : 10)];
+  const reserve = state.mode === 'globe' ? 118 : 178;
+  const availableH = Math.max(75, H - reserve);
+  baseRadius = Math.max(30, Math.min((W - 88) / 2, availableH / 2));
+}
+function resize() {
+  const rect = $('viewer').getBoundingClientRect();
+  W = Math.max(1, rect.width);
+  H = Math.max(1, rect.height);
+  DPR = Math.min(devicePixelRatio || 1, 2);
+  const width = Math.max(1, Math.round(W * DPR));
+  const height = Math.max(1, Math.round(H * DPR));
+  if (scene.width !== width || scene.height !== height) {
+    scene.width = globeCanvas.width = width;
+    scene.height = globeCanvas.height = height;
+  }
+  computeLayout();
+  mapDirty = true;
+  requestDraw();
+  if (state.ready) drawComparison();
+}
+function compileShader(type, source) {
+  const shader = gl.createShader(type);
+  gl.shaderSource(shader, source);
+  gl.compileShader(shader);
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+    const message = gl.getShaderInfoLog(shader);
+    gl.deleteShader(shader);
+    throw new Error(message || 'Shader compilation failed');
+  }
+  return shader;
+}
+function initializeGL() {
+  try {
+    gl = globeCanvas.getContext('webgl', {
+      alpha: true,
+      antialias: true,
+      premultipliedAlpha: false,
+      powerPreference: 'low-power'
+    });
+    if (!gl) throw new Error('WebGL unavailable');
+    const high = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT);
+    const precision = high && high.precision > 0 ? 'highp' : 'mediump';
+    const vertex = compileShader(gl.VERTEX_SHADER, `
+      attribute vec2 position;
+      void main() {
+        gl_Position = vec4(position, 0.0, 1.0);
+      }
+    `);
+    const fragment = compileShader(gl.FRAGMENT_SHADER, `
+      precision ${precision} float;
+      uniform vec2 size;
+      uniform vec2 center;
+      uniform float radius;
+      uniform vec2 angles;
+      uniform sampler2D earth;
+      const float PI = 3.141592653589793;
+      void main() {
+        vec2 p = (gl_FragCoord.xy - vec2(center.x, size.y - center.y)) / radius;
+        float r2 = dot(p, p);
+        if (r2 > 1.28) discard;
+        if (r2 > 1.0) {
+          float d = sqrt(r2) - 1.0;
+          float alpha = exp(-d * 46.0) * 0.27;
+          gl_FragColor = vec4(0.35, 0.78, 0.79, alpha);
+          return;
+        }
+        float z = sqrt(max(0.0, 1.0 - r2));
+        float cp = cos(angles.y);
+        float sp = sin(angles.y);
+        float worldY = p.y * cp + z * sp;
+        float relativeZ = z * cp - p.y * sp;
+        float longitude = atan(p.x, relativeZ) + angles.x;
+        float latitude = asin(clamp(worldY, -1.0, 1.0));
+        vec2 uv = vec2(fract(longitude / (2.0 * PI) + 0.5), 0.5 - latitude / PI);
+        vec3 color = texture2D(earth, uv).rgb;
+        vec3 normal = vec3(p, z);
+        float light = max(0.0, dot(normal, normalize(vec3(-0.45, 0.65, 1.0))));
+        color *= 0.48 + 0.62 * light;
+        float rim = pow(1.0 - z, 3.5);
+        color += vec3(0.12, 0.34, 0.37) * rim * 0.65;
+        float spec = pow(max(0.0, dot(normal, normalize(vec3(-0.3, 0.4, 1.0)))), 38.0);
+        color += vec3(0.035, 0.05, 0.05) * spec;
+        float edge = clamp((1.0 - sqrt(r2)) * radius, 0.0, 1.0);
+        gl_FragColor = vec4(color, edge);
+      }
+    `);
+    program = gl.createProgram();
+    gl.attachShader(program, vertex);
+    gl.attachShader(program, fragment);
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error('WebGL program link failed');
+    gl.deleteShader(vertex);
+    gl.deleteShader(fragment);
+    gl.useProgram(program);
+    const buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+    const position = gl.getAttribLocation(program, 'position');
+    gl.enableVertexAttribArray(position);
+    gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+    uniforms = {};
+    for (const name of ['size', 'center', 'radius', 'angles', 'earth']) uniforms[name] = gl.getUniformLocation(program, name);
+    texture = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([17, 52, 67, 255]));
+    textureWidth = Math.min(4096, gl.getParameter(gl.MAX_TEXTURE_SIZE));
+    textureWidth = 2 ** Math.floor(Math.log2(textureWidth));
+    textureCanvas = document.createElement('canvas');
+    textureCanvas.width = textureWidth;
+    textureCanvas.height = textureWidth / 2;
+    textureContext = textureCanvas.getContext('2d');
+    $('globeButton').disabled = false;
+  } catch (error) {
+    gl = null;
+    state.mode = 'equal';
+    $('globeButton').disabled = true;
+    $('globeButton').title = 'WebGL is unavailable in this browser';
+    console.warn('3D globe unavailable:', error);
+  }
+}
+function circles() {
+  const items = [];
+  for (const lat of [-60, -30, 0, 30, 60]) {
+    for (const offset of [-120, -60, 0, 60, 120]) {
+      items.push(geo.geoCircle().center([wrap(state.meridian + offset), lat]).radius(4).precision(3)());
+    }
+  }
+  return items;
+}
+function updateTexture() {
+  if (!gl || !geo || !state.ready || !textureDirty) return;
+  textureDirty = false;
+  const ctx = textureContext;
+  const w = textureCanvas.width;
+  const h = textureCanvas.height;
+  const proj = geo.geoEquirectangular().scale(w / TAU).translate([w / 2, h / 2]).precision(.2);
+  const path = geo.geoPath(proj, ctx);
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = '#143748';
+  ctx.fillRect(0, 0, w, h);
+  for (const f of paintOrder) {
+    ctx.beginPath();
+    path(f);
+    ctx.fillStyle = state.selected === f ? '#f4d28d' : f.color;
+    ctx.fill();
+    ctx.strokeStyle = state.selected === f ? '#fff5c4' : '#17343a';
+    ctx.lineWidth = state.selected === f ? 1.7 : .7;
+    ctx.stroke();
+  }
+  ctx.beginPath();
+  path(geo.geoGraticule().step([30, 30])());
+  ctx.strokeStyle = '#b6dbd529';
+  ctx.lineWidth = .65;
+  ctx.stroke();
+  if (state.lens) {
+    ctx.fillStyle = '#f2c98a25';
+    ctx.strokeStyle = '#ffe0a0';
+    ctx.lineWidth = 1.8;
+    for (const circle of circles()) {
+      ctx.beginPath();
+      path(circle);
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, textureCanvas);
+}
+function drawGlobe() {
+  if (!gl) return;
+  updateTexture();
+  gl.viewport(0, 0, globeCanvas.width, globeCanvas.height);
+  gl.clearColor(0, 0, 0, 0);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.useProgram(program);
+  gl.uniform2f(uniforms.size, globeCanvas.width, globeCanvas.height);
+  gl.uniform2f(uniforms.center, center[0] * DPR, center[1] * DPR);
+  gl.uniform1f(uniforms.radius, baseRadius * state.zoom * DPR);
+  gl.uniform2f(uniforms.angles, wrap(state.lon) * RAD, state.lat * RAD);
+  gl.uniform1i(uniforms.earth, 0);
+  gl.drawArrays(gl.TRIANGLES, 0, 6);
+}
+function rebuildMap() {
+  if (!geo || !state.ready) return;
+  computeLayout();
+  const width = Math.max(60, W - 100);
+  const height = Math.max(65, H - 185);
+  if (state.mode === 'mercator') {
+    const scale = Math.min(width, height) / TAU;
+    projection = geo.geoMercator()
+      .rotate([-state.meridian, 0])
+      .scale(scale)
+      .translate([0, 0])
+      .clipExtent([[-Math.PI * scale, -Math.PI * scale], [Math.PI * scale, Math.PI * scale]])
+      .precision(.35);
+    oceanPath = new Path2D();
+    oceanPath.rect(-Math.PI * scale, -Math.PI * scale, TAU * scale, TAU * scale);
+  } else {
+    projection = geo.geoEqualEarth()
+      .rotate([-state.meridian, 0])
+      .precision(.3)
+      .fitExtent([[-width / 2, -height / 2], [width / 2, height / 2]], sphere);
+    oceanPath = new Path2D(geo.geoPath(projection)(sphere));
+  }
+  const path = geo.geoPath(projection);
+  for (const f of features) {
+    f.mapPath = new Path2D(path(f) || '');
+    f.mapBounds = path.bounds(f);
+  }
+  graticulePath = new Path2D(path(geo.geoGraticule().step([30, 30])()) || '');
+  circlePaths = circles().map(c => new Path2D(path(c) || ''));
+  mapDirty = false;
+}
+function drawMap() {
+  if (mapDirty) rebuildMap();
+  if (!projection || !oceanPath) return;
+  const ctx = context;
+  ctx.save();
+  ctx.translate(center[0] + state.panX, center[1] + state.panY);
+  ctx.scale(state.zoom, state.zoom);
+  ctx.shadowColor = '#62afae18';
+  ctx.shadowBlur = 30;
+  ctx.fillStyle = '#123346';
+  ctx.fill(oceanPath);
+  ctx.shadowBlur = 0;
+  ctx.save();
+  ctx.clip(oceanPath);
+  for (const f of paintOrder) {
+    ctx.fillStyle = state.selected === f ? '#f0cc87' : state.hover === f ? '#d1d6b1' : f.color;
+    ctx.fill(f.mapPath);
+    ctx.strokeStyle = '#15363d';
+    ctx.lineWidth = .65 / state.zoom;
+    ctx.stroke(f.mapPath);
+  }
+  ctx.strokeStyle = '#c4e5df26';
+  ctx.lineWidth = .65 / state.zoom;
+  ctx.stroke(graticulePath);
+  if (state.lens) {
+    ctx.fillStyle = '#f2c98a24';
+    ctx.strokeStyle = '#ffe0a0';
+    ctx.lineWidth = 1.4 / state.zoom;
+    for (const path of circlePaths) {
+      ctx.fill(path);
+      ctx.stroke(path);
+    }
+  }
+  if (state.selected) {
+    ctx.strokeStyle = '#fff1b7';
+    ctx.lineWidth = 2 / state.zoom;
+    ctx.stroke(state.selected.mapPath);
+  }
+  ctx.restore();
+  ctx.strokeStyle = '#78aaa38c';
+  ctx.lineWidth = 1 / state.zoom;
+  ctx.stroke(oceanPath);
+  ctx.restore();
+}
+function projectPoint(coordinate) {
+  if (state.mode === 'globe') {
+    const lambda = (coordinate[0] - state.lon) * RAD;
+    const phi = coordinate[1] * RAD;
+    const pitch = state.lat * RAD;
+    const cp = Math.cos(phi);
+    const x = cp * Math.sin(lambda);
+    const y = Math.sin(phi) * Math.cos(pitch) - cp * Math.cos(lambda) * Math.sin(pitch);
+    const z = Math.sin(phi) * Math.sin(pitch) + cp * Math.cos(lambda) * Math.cos(pitch);
+    if (z <= .025) return null;
+    const radius = baseRadius * state.zoom;
+    return [center[0] + x * radius, center[1] - y * radius, z];
+  }
+  if (!projection) return null;
+  if (state.mode === 'mercator' && Math.abs(coordinate[1]) > 85.05113) return null;
+  const p = projection(coordinate);
+  if (!p || !p.every(Number.isFinite)) return null;
+  return [center[0] + state.panX + p[0] * state.zoom, center[1] + state.panY + p[1] * state.zoom, 1];
+}
+function drawLabels() {
+  if (!state.ready) return;
+  const ctx = context;
+  const occupied = [];
+  const ordered = [];
+  if (state.selected) ordered.push(state.selected);
+  if (state.hover && state.hover !== state.selected) ordered.push(state.hover);
+  for (const f of labelOrder) if (f !== state.selected && f !== state.hover) ordered.push(f);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  for (const f of ordered) {
+    const p = projectPoint(f.center);
+    if (!p || p[0] < -80 || p[0] > W + 80 || p[1] < 53 || p[1] > H - 43) continue;
+    const priority = f === state.selected || f === state.hover;
+    const tiny = f.area < 12000;
+    if (tiny && (state.zoom > 1.7 || priority)) {
+      ctx.beginPath();
+      ctx.arc(p[0], p[1], priority ? 4 : 2.2, 0, TAU);
+      ctx.fillStyle = priority ? '#fff1b7' : '#e0e7d1';
+      ctx.fill();
+      ctx.strokeStyle = '#16313a';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+    if (!state.labels && !priority) continue;
+    if (state.mode === 'globe' && p[2] < .22 && !priority) continue;
+    const fontSize = priority ? 13 : clamp(9.5 + Math.log2(state.zoom) * 1.2 + (f.area > 1300000 ? 1.5 : 0), 9.5, 14);
+    ctx.font = `${priority ? 750 : 550} ${fontSize}px system-ui, sans-serif`;
+    const name = f.name;
+    const textWidth = ctx.measureText(name).width;
+    const y = p[1] + (tiny ? -11 : 0);
+    const box = [p[0] - textWidth / 2 - 5, y - fontSize / 2 - 4, textWidth + 10, fontSize + 8];
+    if (!priority && occupied.some(b => box[0] < b[0] + b[2] && box[0] + box[2] > b[0] && box[1] < b[1] + b[3] && box[1] + box[3] > b[1])) continue;
+    occupied.push(box);
+    ctx.strokeStyle = '#0a2027ec';
+    ctx.lineWidth = 3.5;
+    ctx.strokeText(name, p[0], y);
+    ctx.fillStyle = priority ? '#fff2bd' : '#f4f3e7';
+    ctx.fillText(name, p[0], y);
+  }
+}
+function render() {
+  context.setTransform(DPR, 0, 0, DPR, 0, 0);
+  context.clearRect(0, 0, W, H);
+  globeCanvas.hidden = state.mode !== 'globe';
+  if (state.mode === 'globe') drawGlobe();
+  else if (state.ready) drawMap();
+  drawLabels();
+  $('zoomReadout').textContent = `${state.zoom.toFixed(1)}×`;
+}
+function syncModeUI() {
+  $('globeButton').setAttribute('aria-pressed', String(state.mode === 'globe'));
+  $('equalButton').setAttribute('aria-pressed', String(state.mode === 'equal'));
+  $('meridianControl').hidden = state.mode === 'globe';
+  $('lensProjection').value = state.mode;
+  const titles = {
+    globe: '3D globe · surface perspective',
+    equal: 'Equal Earth · relative areas preserved',
+    mercator: 'Mercator laboratory · not equal-area'
+  };
+  const notes = {
+    globe: 'Drag to orbit · Scroll or pinch to zoom · Apparent areas shrink near the globe’s edge',
+    equal: 'Drag to pan · Zoom to reveal names · Equal area does not mean distortion-free',
+    mercator: 'Polar regions look larger · Display clipped at ±85.05° latitude'
+  };
+  const explanations = {
+    globe: 'On a globe, the circles have equal surface areas. Their screen images shrink and flatten toward the visible horizon.',
+    equal: 'On Equal Earth, circle shapes change but their projected areas remain equal.',
+    mercator: 'On Mercator, the same surface area occupies increasingly more map space at high latitudes. Shapes are preserved only locally.'
+  };
+  $('modeTitle').textContent = titles[state.mode];
+  $('modeNote').textContent = notes[state.mode];
+  $('lensExplanation').textContent = explanations[state.mode];
+  scene.setAttribute('aria-label', `${titles[state.mode]}. Use arrow keys to move, plus and minus to zoom, or country search to select a place.`);
+  $('meridian').value = String(Math.round(state.meridian));
+  $('meridianValue').textContent = longitudeText(state.meridian);
+}
+function setMode(mode) {
+  if (mode === 'globe' && !gl) {
+    notify('3D is unavailable here. The Equal Earth map still works.');
+    $('lensProjection').value = state.mode;
+    return;
+  }
+  stopAnimation();
+  state.mode = mode;
+  state.zoom = 1;
+  state.panX = 0;
+  state.panY = 0;
+  state.hover = null;
+  $('tooltip').hidden = true;
+  computeLayout();
+  mapDirty = true;
+  syncModeUI();
+  requestDraw();
+}
+function setMeridian(value) {
+  stopAnimation();
+  state.meridian = wrap(value);
+  if (value === 180) state.meridian = 180;
+  state.panX = 0;
+  state.panY = 0;
+  mapDirty = true;
+  textureDirty = true;
+  syncModeUI();
+  requestDraw();
+}
+function zoomAt(factor, point = center) {
+  stopAnimation();
+  const old = state.zoom;
+  const next = clamp(old * factor, .7, state.mode === 'globe' ? 6 : 32);
+  if (state.mode !== 'globe') {
+    state.panX = point[0] - center[0] - (point[0] - center[0] - state.panX) * next / old;
+    state.panY = point[1] - center[1] - (point[1] - center[1] - state.panY) * next / old;
+  }
+  state.zoom = next;
+  requestDraw();
+}
+function resetView() {
+  stopAnimation();
+  state.meridian = 0;
+  state.hover = null;
+  mapDirty = true;
+  textureDirty = true;
+  syncModeUI();
+  animateTo({lon: 15, lat: 14, zoom: 1, panX: 0, panY: 0});
+  $('tooltip').hidden = true;
+}
+function globeCoordinate(point) {
+  const radius = baseRadius * state.zoom;
+  const x = (point[0] - center[0]) / radius;
+  const y = -(point[1] - center[1]) / radius;
+  const r2 = x * x + y * y;
+  if (r2 > 1) return null;
+  const z = Math.sqrt(Math.max(0, 1 - r2));
+  const pitch = state.lat * RAD;
+  const worldY = y * Math.cos(pitch) + z * Math.sin(pitch);
+  const relativeZ = z * Math.cos(pitch) - y * Math.sin(pitch);
+  return [wrap(Math.atan2(x, relativeZ) / RAD + state.lon), Math.asin(clamp(worldY, -1, 1)) / RAD];
+}
+function boundsContain(bounds, ll) {
+  if (ll[1] < bounds[0][1] - .01 || ll[1] > bounds[1][1] + .01) return false;
+  const a = bounds[0][0], b = bounds[1][0];
+  return a <= b ? ll[0] >= a - .01 && ll[0] <= b + .01 : ll[0] >= a - .01 || ll[0] <= b + .01;
+}
+function pickCountry(point) {
+  if (!state.ready) return null;
+  for (const f of features) {
+    if (f.area > 12000 || (state.zoom <= 1.7 && f !== state.selected)) continue;
+    const p = projectPoint(f.center);
+    if (p && Math.hypot(p[0] - point[0], p[1] - point[1]) < 8) return f;
+  }
+  if (state.mode === 'globe') {
+    const ll = globeCoordinate(point);
+    if (!ll) return null;
+    for (let i = paintOrder.length - 1; i >= 0; i--) {
+      const f = paintOrder[i];
+      if (boundsContain(f.bounds, ll) && geo.geoContains(f, ll)) return f;
+    }
+  } else {
+    if (mapDirty) rebuildMap();
+    const x = (point[0] - center[0] - state.panX) / state.zoom;
+    const y = (point[1] - center[1] - state.panY) / state.zoom;
+    if (!hitContext.isPointInPath(oceanPath, x, y)) return null;
+    for (let i = paintOrder.length - 1; i >= 0; i--) {
+      const f = paintOrder[i];
+      const b = f.mapBounds;
+      if (x < b[0][0] || x > b[1][0] || y < b[0][1] || y > b[1][1]) continue;
+      if (hitContext.isPointInPath(f.mapPath, x, y)) return f;
+    }
+  }
+  return null;
+}
+function focusCountry(f) {
+  if (!f) return;
+  if (state.mode === 'globe') {
+    const lon = state.lon + wrap(f.center[0] - state.lon);
+    animateTo({lon, lat: clamp(f.center[1], -84, 84), zoom: 1.65});
+  } else {
+    stopAnimation();
+    state.meridian = f.center[0];
+    mapDirty = true;
+    textureDirty = true;
+    syncModeUI();
+    rebuildMap();
+    const b = f.mapBounds;
+    if (!b.flat().every(Number.isFinite)) return;
+    const width = Math.max(.01, b[1][0] - b[0][0]);
+    const height = Math.max(.01, b[1][1] - b[0][1]);
+    const zoom = clamp(Math.min((W - 100) / width, Math.max(70, H - 185) / height) * .74, 1.05, 18);
+    animateTo({
+      zoom,
+      panX: -(b[0][0] + b[1][0]) / 2 * zoom,
+      panY: -(b[0][1] + b[1][1]) / 2 * zoom
+    });
+  }
+}
+function selectCountry(f, fly = true) {
+  if (!f) return;
+  state.selected = f;
+  state.hover = null;
+  textureDirty = true;
+  $('countryCard').hidden = false;
+  $('emptySelection').hidden = true;
+  $('countryName').textContent = f.name;
+  $('countryRegion').textContent = f.properties.CONTINENT || 'World';
+  $('countryArea').textContent = formatArea(f.area);
+  const population = Number(f.properties.POP_EST);
+  const year = Number(f.properties.POP_YEAR);
+  $('populationLabel').textContent = year > 1900 ? `Population estimate · ${year}` : 'Population estimate';
+  $('countryPopulation').textContent = population >= 0 && Number.isFinite(population) ? formatNumber(population) : 'Not available';
+  $('countryType').textContent = f.properties.TYPE || 'Map entity';
+  $('countrySovereignty').textContent = f.properties.SOVEREIGNT || 'Not specified';
+  $('countrySelect').value = f.key;
+  $('countrySearch').value = '';
+  $('results').hidden = true;
+  $('searchMessage').hidden = true;
+  $('tooltip').hidden = true;
+  setTab('discover');
+  announce(`${f.name} selected. Approximate mapped area ${formatArea(f.area)}.`);
+  if (fly) focusCountry(f);
+  requestDraw();
+}
+function normalizeGeometry(geometry) {
+  const fixPolygon = coordinates => {
+    coordinates.forEach((ring, index) => {
+      if (ring.length < 4) return;
+      const area = geo.geoArea({type: 'Polygon', coordinates: [ring]});
+      if ((index === 0 && area > TAU) || (index > 0 && area < TAU)) ring.reverse();
+    });
+  };
+  if (geometry.type === 'Polygon') fixPolygon(geometry.coordinates);
+  if (geometry.type === 'MultiPolygon') geometry.coordinates.forEach(fixPolygon);
+}
+function prepareData(data) {
+  features = data.features.filter(f => f.geometry && ['Polygon', 'MultiPolygon'].includes(f.geometry.type));
+  features.forEach((f, i) => {
+    normalizeGeometry(f.geometry);
+    const p = f.properties || {};
+    f.properties = p;
+    f.name = p.NAME_EN || p.ADMIN || p.NAME || `Map entity ${i + 1}`;
+    f.key = `country-${i}`;
+    f.area = geo.geoArea(f) * EARTH_RADIUS * EARTH_RADIUS;
+    f.bounds = geo.geoBounds(f);
+    const lx = p.LABEL_X, ly = p.LABEL_Y;
+    f.center = typeof lx === 'number' && typeof ly === 'number' && Number.isFinite(lx) && Number.isFinite(ly)
+      ? [lx, ly] : geo.geoCentroid(f);
+    if (!f.center.every(Number.isFinite)) f.center = [0, 0];
+    f.color = palette[p.CONTINENT] || '#91a69a';
+    f.search = normalizeText([f.name, p.ADMIN, p.NAME, p.ISO_A2, p.ISO_A3, p.ADM0_A3].filter(Boolean).join(' '));
+  });
+  features.sort((a, b) => a.name.localeCompare(b.name));
+  paintOrder = [...features].sort((a, b) => b.area - a.area);
+  labelOrder = [...paintOrder];
+  entities = new Map(features.map(f => [f.key, {key: f.key, name: f.name, shape: f, area: f.area, center: f.center}]));
+  const continents = [...new Set(features.map(f => f.properties.CONTINENT))].filter(c => c && c !== 'Seven seas (open ocean)').sort();
+  for (const continent of continents) {
+    const members = features.filter(f => f.properties.CONTINENT === continent);
+    const shape = {type: 'FeatureCollection', features: members};
+    const key = `continent-${continent}`;
+    const c = geo.geoCentroid(shape);
+    entities.set(key, {
+      key,
+      name: `${continent} (continent)`,
+      shape,
+      area: members.reduce((sum, f) => sum + f.area, 0),
+      center: c.every(Number.isFinite) ? c : [0, 0]
+    });
+  }
+  const directory = $('countrySelect');
+  directory.replaceChildren(new Option('Choose a country or territory', ''));
+  for (const f of features) directory.add(new Option(f.name, f.key));
+  for (const id of ['compareA', 'compareB']) {
+    const select = $(id);
+    select.replaceChildren();
+    const groupContinents = document.createElement('optgroup');
+    groupContinents.label = 'Continents';
+    for (const continent of continents) {
+      const key = `continent-${continent}`;
+      groupContinents.append(new Option(continent, key));
+    }
+    const groupCountries = document.createElement('optgroup');
+    groupCountries.label = 'Countries and territories';
+    for (const f of features) groupCountries.append(new Option(f.name, f.key));
+    select.append(groupContinents, groupCountries);
+  }
+  $('compareA').value = 'continent-Africa';
+  const greenland = features.find(f => f.properties.ADM0_A3 === 'GRL' || f.name === 'Greenland');
+  $('compareB').value = greenland ? greenland.key : features[0].key;
+}
+function drawComparison() {
+  if (!state.ready || state.tab !== 'compare') return;
+  const a = entities.get($('compareA').value);
+  const b = entities.get($('compareB').value);
+  if (!a || !b) return;
+  const canvas = $('comparison');
+  const rect = canvas.getBoundingClientRect();
+  if (rect.width < 1) return;
+  const width = rect.width;
+  const height = rect.height;
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = Math.round(width * dpr);
+  canvas.height = Math.round(height * dpr);
+  const ctx = compareContext;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+  const make = entity => {
+    const proj = geo.geoEqualEarth().rotate([-entity.center[0], 0]).scale(1).translate([0, 0]).precision(.001);
+    const path = geo.geoPath(proj);
+    return {entity, path: new Path2D(path(entity.shape) || ''), bounds: path.bounds(entity.shape)};
+  };
+  const items = [make(a), make(b)];
+  const maximumWidth = Math.max(...items.map(item => item.bounds[1][0] - item.bounds[0][0]), .00001);
+  const maximumHeight = Math.max(...items.map(item => item.bounds[1][1] - item.bounds[0][1]), .00001);
+  const scale = Math.min((width / 2 - 25) / maximumWidth, (height - 36) / maximumHeight);
+  ctx.strokeStyle = '#38515b';
+  ctx.setLineDash([3, 5]);
+  ctx.beginPath();
+  ctx.moveTo(width / 2, 15);
+  ctx.lineTo(width / 2, height - 15);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  items.forEach((item, index) => {
+    const b = item.bounds;
+    ctx.save();
+    ctx.translate(width * (index ? .75 : .25), height / 2);
+    ctx.scale(scale, scale);
+    ctx.translate(-(b[0][0] + b[1][0]) / 2, -(b[0][1] + b[1][1]) / 2);
+    ctx.fillStyle = index ? '#f2c98a' : '#9de7d3';
+    ctx.fill(item.path);
+    ctx.restore();
+  });
+  $('compareNameA').textContent = a.name.replace(' (continent)', '');
+  $('compareNameB').textContent = b.name.replace(' (continent)', '');
+  $('compareAreaA').textContent = formatArea(a.area);
+  $('compareAreaB').textContent = formatArea(b.area);
+  let sentence;
+  if (a.key === b.key) sentence = 'The same place, the same area. Exactly 1×.';
+  else {
+    const big = a.area >= b.area ? a : b;
+    const small = a.area >= b.area ? b : a;
+    const ratio = big.area / Math.max(small.area, .000001);
+    sentence = `${big.name.replace(' (continent)', '')} has approximately ${formatNumber(ratio, ratio < 20 ? 2 : 1)}× the mapped area of ${small.name.replace(' (continent)', '')}.`;
+  }
+  $('ratio').textContent = sentence;
+  canvas.setAttribute('aria-label', `Same-scale Equal Earth silhouettes. ${sentence}`);
+}
+function setTab(name, focus = false) {
+  state.tab = name;
+  document.querySelectorAll('[data-tab]').forEach(button => {
+    const active = button.dataset.tab === name;
+    button.setAttribute('aria-selected', String(active));
+    button.tabIndex = active ? 0 : -1;
+    if (active && focus) button.focus();
+  });
+  document.querySelectorAll('.tab-panel').forEach(panel => panel.hidden = panel.id !== name);
+  $('panel').classList.remove('collapsed');
+  $('collapse').textContent = 'Hide panel ↓';
+  $('collapse').setAttribute('aria-expanded', 'true');
+  requestAnimationFrame(() => {
+    resize();
+    if (name === 'compare') drawComparison();
+  });
+}
+function searchCountries() {
+  const query = normalizeText($('countrySearch').value.trim());
+  $('results').replaceChildren();
+  if (!query) {
+    $('results').hidden = true;
+    $('searchMessage').hidden = true;
+    lastSearchResults = [];
+    return;
+  }
+  const matches = features.filter(f => f.search.includes(query));
+  matches.sort((a, b) => Number(normalizeText(b.name).startsWith(query)) - Number(normalizeText(a.name).startsWith(query)));
+  lastSearchResults = matches.slice(0, 20);
+  for (const f of lastSearchResults) {
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    const name = document.createElement('span');
+    name.textContent = f.name;
+    const region = document.createElement('small');
+    region.textContent = f.properties.CONTINENT || 'World';
+    button.append(name, region);
+    button.addEventListener('click', () => selectCountry(f));
+    item.append(button);
+    $('results').append(item);
+  }
+  $('results').hidden = lastSearchResults.length === 0;
+  $('searchMessage').hidden = false;
+  $('searchMessage').textContent = matches.length
+    ? `${matches.length} match${matches.length === 1 ? '' : 'es'}${matches.length > 20 ? ' · showing the first 20; refine your search' : ''}`
+    : 'No match. Try another name or use the directory.';
+}
+async function fetchJSON(url) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 25000);
+  try {
+    const response = await fetch(url, {signal: controller.signal, mode: 'cors'});
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    if (data.type !== 'FeatureCollection' || !Array.isArray(data.features) || data.features.length < 150) throw new Error('Unexpected boundary data');
+    return data;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+async function loadLibrary() {
+  let timer;
+  try {
+    return await Promise.race([
+      import('https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/+esm'),
+      new Promise((_, reject) => timer = setTimeout(() => reject(new Error('Projection-library request timed out')), 20000))
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+async function boot() {
+  if (booting) return;
+  booting = true;
+  $('loading').hidden = false;
+  $('spinner').hidden = false;
+  $('retry').hidden = true;
+  $('loadingTitle').textContent = 'Bringing the world together';
+  $('loadingText').textContent = 'Loading the projection library and Natural Earth boundaries…';
+  $('viewer').setAttribute('aria-busy', 'true');
+  try {
+    if (!geo) geo = await loadLibrary();
+    const urls = [
+      'https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@master/geojson/ne_50m_admin_0_countries.geojson',
+      'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson'
+    ];
+    let data;
+    let lastError;
+    for (let i = 0; i < urls.length; i++) {
+      try {
+        if (i) $('loadingText').textContent = 'Trying the backup boundary-data host…';
+        data = await fetchJSON(urls[i]);
+        break;
+      } catch (error) {
+        lastError = error;
+      }
+    }
+    if (!data) throw lastError || new Error('Boundary data unavailable');
+    prepareData(data);
+    state.ready = true;
+    document.querySelectorAll('[data-ready]').forEach(control => control.disabled = false);
+    $('loading').hidden = true;
+    $('viewer').setAttribute('aria-busy', 'false');
+    $('dataStatus').textContent = `${features.length} map entities · Natural Earth`;
+    mapDirty = true;
+    textureDirty = true;
+    resize();
+    announce('The world is ready. Choose a country, rotate the globe, or switch to Equal Earth.');
+    if (!gl) notify('WebGL is unavailable. Equal Earth map mode is ready instead.');
+  } catch (error) {
+    console.error('Explorer initialization failed:', error);
+    $('spinner').hidden = true;
+    $('loadingTitle').textContent = 'The world could not load';
+    $('loadingText').textContent = 'Check your connection and whether your browser or network blocks jsDelivr or GitHub. Nothing needs installing. You can still read The story and source notes.';
+    $('retry').hidden = false;
+    $('viewer').setAttribute('aria-busy', 'false');
+    $('dataStatus').textContent = 'Boundary data unavailable';
+    announce('Map loading failed. A retry button and source notes are available.');
+  } finally {
+    booting = false;
+  }
+}
+function localPoint(event) {
+  const rect = scene.getBoundingClientRect();
+  return [event.clientX - rect.left, event.clientY - rect.top];
+}
+function hideHover() {
+  if (state.hover) {
+    state.hover = null;
+    requestDraw();
+  }
+  $('tooltip').hidden = true;
+  scene.classList.remove('pointing');
+}
+scene.addEventListener('pointerdown', event => {
+  if (!state.ready || (event.pointerType === 'mouse' && event.button !== 0)) return;
+  stopAnimation();
+  cancelAnimationFrame(hoverFrame);
+  scene.setPointerCapture(event.pointerId);
+  const p = localPoint(event);
+  pointers.set(event.pointerId, p);
+  hideHover();
+  scene.classList.add('dragging');
+  if (pointers.size === 1) {
+    gesture = {start: p, last: p, moved: 0, began: performance.now(), pinched: false};
+  } else if (pointers.size === 2) {
+    const values = [...pointers.values()];
+    gesture.pinched = true;
+    gesture.distance = Math.max(1, Math.hypot(values[0][0] - values[1][0], values[0][1] - values[1][1]));
+  }
+});
+scene.addEventListener('pointermove', event => {
+  const p = localPoint(event);
+  if (pointers.has(event.pointerId)) {
+    pointers.set(event.pointerId, p);
+    if (pointers.size === 2) {
+      const values = [...pointers.values()];
+      const distance = Math.max(1, Math.hypot(values[0][0] - values[1][0], values[0][1] - values[1][1]));
+      const midpoint = [(values[0][0] + values[1][0]) / 2, (values[0][1] + values[1][1]) / 2];
+      zoomAt(distance / Math.max(1, gesture.distance), midpoint);
+      gesture.distance = distance;
+      gesture.pinched = true;
+      return;
+    }
+    if (pointers.size > 2) return;
+    const dx = p[0] - gesture.last[0];
+    const dy = p[1] - gesture.last[1];
+    gesture.moved += Math.hypot(dx, dy);
+    if (state.mode === 'globe') {
+      const rate = 180 / Math.PI / (baseRadius * state.zoom);
+      state.lon = wrap(state.lon - dx * rate);
+      state.lat = clamp(state.lat + dy * rate, -89, 89);
+    } else {
+      state.panX += dx;
+      state.panY += dy;
+    }
+    gesture.last = p;
+    requestDraw();
+    return;
+  }
+  if (event.pointerType !== 'mouse' || !state.ready) return;
+  cancelAnimationFrame(hoverFrame);
+  hoverFrame = requestAnimationFrame(() => {
+    const hit = pickCountry(p);
+    if (state.hover !== hit) {
+      state.hover = hit;
+      requestDraw();
+    }
+    scene.classList.toggle('pointing', !!hit);
+    $('tooltip').hidden = !hit;
+    if (hit) {
+      $('tooltip').textContent = hit.name;
+      $('tooltip').style.left = `${clamp(p[0] + 14, 8, Math.max(8, W - 228))}px`;
+      $('tooltip').style.top = `${clamp(p[1] + 15, 65, Math.max(65, H - 48))}px`;
+    }
+  });
+});
+function releasePointer(event, cancelled = false) {
+  if (!pointers.has(event.pointerId)) return;
+  const p = pointers.get(event.pointerId);
+  const shouldSelect = pointers.size === 1 && gesture && !gesture.pinched && gesture.moved < 7 && performance.now() - gesture.began < 800 && !cancelled;
+  pointers.delete(event.pointerId);
+  if (scene.hasPointerCapture(event.pointerId)) scene.releasePointerCapture(event.pointerId);
+  if (pointers.size === 1) {
+    gesture.last = [...pointers.values()][0];
+    gesture.pinched = true;
+  }
+  if (!pointers.size) {
+    scene.classList.remove('dragging');
+    gesture = null;
+  }
+  if (shouldSelect) {
+    const hit = pickCountry(p);
+    if (hit) selectCountry(hit, false);
+  }
+}
+scene.addEventListener('pointerup', event => releasePointer(event));
+scene.addEventListener('pointercancel', event => releasePointer(event, true));
+scene.addEventListener('lostpointercapture', event => {
+  if (pointers.has(event.pointerId)) releasePointer(event, true);
+});
+scene.addEventListener('pointerleave', () => {
+  if (!pointers.size) {
+    cancelAnimationFrame(hoverFrame);
+    hideHover();
+  }
+});
+scene.addEventListener('wheel', event => {
+  if (!state.ready) return;
+  event.preventDefault();
+  const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? H : 1);
+  zoomAt(Math.exp(-clamp(delta, -150, 150) * .0025), localPoint(event));
+  hideHover();
+}, {passive: false});
+scene.addEventListener('keydown', event => {
+  const handled = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '+', '=', '-', '_', 'Home'];
+  if (!handled.includes(event.key)) return;
+  event.preventDefault();
+  stopAnimation();
+  if (['+', '='].includes(event.key)) zoomAt(1.25);
+  else if (['-', '_'].includes(event.key)) zoomAt(.8);
+  else if (event.key === 'Home') resetView();
+  else if (state.mode === 'globe') {
+    if (event.key === 'ArrowLeft') state.lon -= 8 / state.zoom;
+    if (event.key === 'ArrowRight') state.lon += 8 / state.zoom;
+    if (event.key === 'ArrowUp') state.lat = clamp(state.lat + 8 / state.zoom, -89, 89);
+    if (event.key === 'ArrowDown') state.lat = clamp(state.lat - 8 / state.zoom, -89, 89);
+  } else {
+    if (event.key === 'ArrowLeft') state.panX += 35;
+    if (event.key === 'ArrowRight') state.panX -= 35;
+    if (event.key === 'ArrowUp') state.panY += 35;
+    if (event.key === 'ArrowDown') state.panY -= 35;
+  }
+  requestDraw();
+});
+
+$('globeButton').addEventListener('click', () => setMode('globe'));
+$('equalButton').addEventListener('click', () => setMode('equal'));
+$('zoomIn').addEventListener('click', () => zoomAt(1.3));
+$('zoomOut').addEventListener('click', () => zoomAt(1 / 1.3));
+$('home').addEventListener('click', resetView);
+$('labelButton').addEventListener('click', () => {
+  state.labels = !state.labels;
+  $('labelButton').setAttribute('aria-pressed', String(state.labels));
+  requestDraw();
+});
+$('meridian').addEventListener('input', event => setMeridian(Number(event.target.value)));
+$('lensToggle').addEventListener('change', event => {
+  state.lens = event.target.checked;
+  textureDirty = true;
+  mapDirty = true;
+  requestDraw();
+});
+$('lensProjection').addEventListener('change', event => setMode(event.target.value));
+$('tryMeridian').addEventListener('click', () => {
+  setMode('equal');
+  setMeridian(160);
+  notify('Pacific-centered. Move the slider to choose your own center.');
+});
+$('countrySelect').addEventListener('change', event => {
+  selectCountry(features.find(f => f.key === event.target.value));
+});
+$('countrySearch').addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(searchCountries, 90);
+});
+$('countrySearch').addEventListener('keydown', event => {
+  if (event.key === 'ArrowDown') {
+    event.preventDefault();
+    clearTimeout(searchTimer);
+    searchCountries();
+    $('results').querySelector('button')?.focus();
+  }
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    clearTimeout(searchTimer);
+    searchCountries();
+    if (lastSearchResults.length) selectCountry(lastSearchResults[0]);
+  }
+  if (event.key === 'Escape') {
+    $('countrySearch').value = '';
+    searchCountries();
+  }
+});
+$('results').addEventListener('keydown', event => {
+  const buttons = [...$('results').querySelectorAll('button')];
+  const index = buttons.indexOf(document.activeElement);
+  if (event.key === 'ArrowDown') {
+    event.preventDefault();
+    buttons[Math.min(buttons.length - 1, index + 1)]?.focus();
+  }
+  if (event.key === 'ArrowUp') {
+    event.preventDefault();
+    if (index <= 0) $('countrySearch').focus();
+    else buttons[index - 1].focus();
+  }
+  if (event.key === 'Escape') {
+    $('countrySearch').focus();
+    $('results').hidden = true;
+  }
+});
+$('focusSelected').addEventListener('click', () => focusCountry(state.selected));
+$('compareSelected').addEventListener('click', () => {
+  if (!state.selected) return;
+  $('compareA').value = state.selected.key;
+  setTab('compare');
+});
+$('compareA').addEventListener('change', drawComparison);
+$('compareB').addEventListener('change', drawComparison);
+$('africaPreset').addEventListener('click', () => {
+  $('compareA').value = 'continent-Africa';
+  const greenland = features.find(f => f.properties.ADM0_A3 === 'GRL' || f.name === 'Greenland');
+  if (greenland) $('compareB').value = greenland.key;
+  drawComparison();
+});
+document.querySelectorAll('[data-tab]').forEach(button => {
+  button.addEventListener('click', () => setTab(button.dataset.tab));
+  button.addEventListener('keydown', event => {
+    const buttons = [...document.querySelectorAll('[data-tab]')];
+    const index = buttons.indexOf(button);
+    let next = null;
+    if (event.key === 'ArrowRight') next = (index + 1) % buttons.length;
+    if (event.key === 'ArrowLeft') next = (index + buttons.length - 1) % buttons.length;
+    if (event.key === 'Home') next = 0;
+    if (event.key === 'End') next = buttons.length - 1;
+    if (next !== null) {
+      event.preventDefault();
+      setTab(buttons[next].dataset.tab, true);
+    }
+  });
+});
+$('collapse').addEventListener('click', () => {
+  const collapsed = $('panel').classList.toggle('collapsed');
+  $('collapse').setAttribute('aria-expanded', String(!collapsed));
+  $('collapse').textContent = collapsed ? 'Open panel ↑' : 'Hide panel ↓';
+  requestAnimationFrame(resize);
+});
+$('sourcesButton').addEventListener('click', () => {
+  setTab('story');
+  $('sourcesDetails').open = true;
+  requestAnimationFrame(() => {
+    const body = $('panelBody');
+    const details = $('sourcesDetails');
+    body.scrollTop += details.getBoundingClientRect().top - body.getBoundingClientRect().top - 60;
+    details.querySelector('summary').focus({preventScroll: true});
+  });
+});
+$('fullscreen').addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+    else notify('Native fullscreen is unavailable. This layout already fills the browser viewport.');
+  } catch {
+    notify('Fullscreen was blocked by this browser.');
+  }
+});
+document.addEventListener('fullscreenchange', () => {
+  const active = !!document.fullscreenElement;
+  $('fullscreen').setAttribute('aria-label', active ? 'Exit fullscreen' : 'Enter fullscreen');
+  $('fullscreen').title = active ? 'Exit fullscreen' : 'Enter fullscreen';
+  resize();
+});
+$('retry').addEventListener('click', boot);
+function analyticsPreference(value) {
+  try { localStorage.setItem('ee-analytics', value); } catch {}
+  window.gtag('consent', 'update', {analytics_storage: value});
+  $('privacy').hidden = true;
+  $('privacyButton').focus();
+  announce(value === 'granted' ? 'Analytics storage allowed.' : 'Analytics storage denied.');
+}
+$('allowAnalytics').addEventListener('click', () => analyticsPreference('granted'));
+$('denyAnalytics').addEventListener('click', () => analyticsPreference('denied'));
+$('privacyButton').addEventListener('click', () => {
+  $('privacy').hidden = false;
+  $('denyAnalytics').focus();
+});
+$('privacy').addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    $('privacy').hidden = true;
+    $('privacyButton').focus();
+  }
+});
+try {
+  if (!localStorage.getItem('ee-analytics')) $('privacy').hidden = false;
+} catch {
+  $('privacy').hidden = false;
+}
+globeCanvas.addEventListener('webglcontextlost', event => {
+  event.preventDefault();
+  gl = null;
+  $('globeButton').disabled = true;
+  setMode('equal');
+  notify('The 3D graphics context was lost. Switched to Equal Earth.');
+});
+globeCanvas.addEventListener('webglcontextrestored', () => {
+  initializeGL();
+  textureDirty = true;
+  requestDraw();
+  if (gl) notify('3D graphics are available again.');
+});
+const resizeObserver = new ResizeObserver(resize);
+resizeObserver.observe($('viewer'));
+resizeObserver.observe($('comparison'));
+window.addEventListener('resize', resize);
+initializeGL();
+syncModeUI();
+resize();
+boot();
+</script>
+</body>
+</html>

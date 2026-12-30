@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-DYDFW7EL6L"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('consent', 'default', {
+  analytics_storage: 'denied',
+  ad_storage: 'denied',
+  ad_user_data: 'denied',
+  ad_personalization: 'denied'
+});
+try {
+  if (localStorage.getItem('ee-analytics') === 'granted') {
+    gtag('consent', 'update', {analytics_storage: 'granted'});
+  }
+} catch {}
+gtag('js', new Date());
+gtag('config', 'G-DYDFW7EL6L');
+</script>
+
+<link rel="canonical" href="https://www.shenouda.nl/equal-earth/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#09131c">
+<meta name="description" content="Explore a 3D globe and the Equal Earth map. Discover countries, compare their real relative areas, and understand map distortion.">
+<title>Equal Earth Explorer — A World in Proportion</title>
+<style>@@STYLES@@</style>
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Joseph Shenouda">
+    <meta property="og:title" content="Equal Earth Explorer — A World in Proportion">
+    <meta property="og:description" content="Explore a 3D globe and the Equal Earth map: compare countries' real relative areas and understand map distortion.">
+    <meta property="og:url" content="https://www.shenouda.nl/equal-earth/">
+    <meta property="og:image" content="https://www.shenouda.nl/og/v2/equal-earth.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Equal Earth Explorer — A World in Proportion">
+    <meta name="twitter:description" content="Explore a 3D globe and the Equal Earth map: compare countries' real relative areas and understand map distortion.">
+    <meta name="twitter:image" content="https://www.shenouda.nl/og/v2/equal-earth.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Equal Earth Explorer — A World in Proportion", "url": "https://www.shenouda.nl/equal-earth/", "description": "Explore a 3D globe and the Equal Earth map. Discover countries, compare their real relative areas, and understand map distortion.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "inLanguage": "en", "author": {"@type": "Person", "name": "Joseph Shenouda", "url": "https://www.shenouda.nl/"}, "publisher": {"@type": "Person", "name": "Joseph Shenouda", "url": "https://www.shenouda.nl/"}, "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}</script>
+</head>
+<body>
+<a class="skip" href="#countrySearch">Skip to country search</a>
+<div id="app">
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 60 44" fill="none" aria-hidden="true">
+      <ellipse cx="30" cy="22" rx="28" ry="19" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M2 22h56M7 12h46M7 32h46M30 3v38M18 5c-9 11-9 23 0 34M42 5c9 11 9 23 0 34" stroke="currentColor" stroke-opacity=".65"/>
+    </svg>
+    <div><strong>Equal Earth</strong><small>A WORLD IN PROPORTION</small></div>
+  </div>
+  <div class="author">
+    <span class="by">An explorer by</span>
+    <a href="https://www.shenouda.nl" target="_blank" rel="noopener noreferrer">Joseph Shenouda</a>
+    <a class="linkedin" href="https://www.linkedin.com/in/josephshenouda/" target="_blank" rel="noopener noreferrer" aria-label="Author on LinkedIn">in</a>
+  </div>
+</header>
+<main>
+  <aside id="panel" aria-label="Explorer tools">
+    <div class="panel-heading">
+      <span>THE PLANET, RECONSIDERED</span>
+      <button id="collapse" aria-expanded="true" aria-controls="panelBody">Hide panel ↓</button>
+    </div>
+    <div class="panel-body" id="panelBody">
+      <div class="tabs" role="tablist" aria-label="Explorer sections">
+        <button id="tab-discover" role="tab" aria-selected="true" aria-controls="discover" data-tab="discover">Discover</button>
+        <button id="tab-compare" role="tab" aria-selected="false" aria-controls="compare" data-tab="compare" tabindex="-1">Size lab</button>
+        <button id="tab-lens" role="tab" aria-selected="false" aria-controls="lens" data-tab="lens" tabindex="-1">Distortion</button>
+        <button id="tab-story" role="tab" aria-selected="false" aria-controls="story" data-tab="story" tabindex="-1">The story</button>
+      </div>
+
+      <section id="discover" class="tab-panel" role="tabpanel" aria-labelledby="tab-discover">
+        <div class="eyebrow">A different perspective</div>
+        <h1>See the world.<br>Fairly.</h1>
+        <p class="intro">Explore a globe. Unfold your perspective with Equal Earth, a map that gives every place its fair share of space.</p>
+        <div class="stat-callout"><strong>≈14×</strong><span>Africa’s area compared with Greenland. Not what Mercator might have you think.</span></div>
+        <label for="countrySearch">Find a country or territory</label>
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input id="countrySearch" type="search" placeholder="Try Greenland, Ghana, Japan…" autocomplete="off" spellcheck="false" aria-controls="results" data-ready disabled>
+        </div>
+        <p id="searchMessage" role="status" hidden></p>
+        <ul id="results" aria-label="Country search results" hidden></ul>
+        <div class="directory">
+          <label for="countrySelect">Or browse the complete map directory</label>
+          <select id="countrySelect" data-ready disabled><option value="">Choose a country or territory</option></select>
+        </div>
+        <p id="emptySelection" class="empty-note">Click a country on the map or globe. Very small places are easier to reach through the directory.</p>
+        <article id="countryCard" class="country-card" hidden aria-label="Selected country">
+          <div class="country-kicker" id="countryRegion"></div>
+          <h2 id="countryName"></h2>
+          <dl>
+            <div><dt>Mapped area, approximate</dt><dd id="countryArea"></dd></div>
+            <div><dt id="populationLabel">Population estimate</dt><dd id="countryPopulation"></dd></div>
+            <div><dt>Map entity type</dt><dd id="countryType"></dd></div>
+            <div><dt>Dataset sovereignty field</dt><dd id="countrySovereignty"></dd></div>
+          </dl>
+          <div class="action-row">
+            <button id="compareSelected">Compare its size</button>
+            <button id="focusSelected">Fly here</button>
+          </div>
+          <p class="small muted" style="margin-top:12px">Areas are calculated from generalized boundaries on a sphere, not official national area statistics. Population estimates are dated, not live.</p>
+        </article>
+      </section>
+
+      <section id="compare" class="tab-panel" role="tabpanel" aria-labelledby="tab-compare" hidden>
+        <div class="eyebrow">01 / The size lab</div>
+        <h2>Same scale.<br>A different story.</h2>
+        <p class="small">These silhouettes use the same Equal Earth scale. Each is re-centered in longitude and moved into its own frame—never resized independently.</p>
+        <div class="compare-fields">
+          <div><label for="compareA">First place · mint</label><select id="compareA" data-ready disabled></select></div>
+          <div><label for="compareB">Second place · sand</label><select id="compareB" data-ready disabled></select></div>
+        </div>
+        <button id="africaPreset" data-ready disabled style="width:100%">The Africa × Greenland reality check</button>
+        <canvas id="comparison" role="img" aria-label="Equal Earth silhouettes at identical scale"></canvas>
+        <div class="compare-key">
+          <div><strong id="compareNameA">—</strong><span id="compareAreaA">—</span></div>
+          <div><strong id="compareNameB">—</strong><span id="compareAreaB">—</span></div>
+        </div>
+        <div id="ratio" class="ratio" role="status">Loading comparison data…</div>
+        <p class="note">Equal area does not mean identical shape. Very unequal comparisons can make the smaller place almost invisible—that is the honest scale.</p>
+      </section>
+
+      <section id="lens" class="tab-panel" role="tabpanel" aria-labelledby="tab-lens" hidden>
+        <div class="eyebrow">02 / The distortion lens</div>
+        <h2>What is your<br>map changing?</h2>
+        <p class="small">Every gold outline begins as a spherical circle with the same 4° angular radius. Compare what different views do to it.</p>
+        <label class="toggle-label"><input id="lensToggle" type="checkbox" data-ready disabled> Show equal-area circles</label>
+        <label for="lensProjection">Inspect a view</label>
+        <select id="lensProjection">
+          <option value="equal">Equal Earth · area preserved</option>
+          <option value="mercator">Mercator · angles preserved locally</option>
+          <option value="globe">3D globe · perspective foreshortening</option>
+        </select>
+        <div class="legend"><i></i><span>Same surface area before projection</span></div>
+        <p id="lensExplanation" class="note">On Equal Earth, circle shapes change but their projected areas remain equal.</p>
+        <p class="small">On Mercator, areas inflate toward the poles. This view is clipped at approximately ±85.05° latitude; the actual poles are infinitely far away.</p>
+        <p class="small">These finite circles are an intuitive distortion demonstration, rather than infinitesimal Tissot indicatrices.</p>
+      </section>
+
+      <section id="story" class="tab-panel story" role="tabpanel" aria-labelledby="tab-story" hidden>
+        <div class="eyebrow">A map with a purpose</div>
+        <h2>A whole world.<br>No oversized egos.</h2>
+        <p>Equal Earth is an equal-area, pseudocylindrical world-map projection designed in 2018 by Bojan Šavrič, Tom Patterson, and Bernhard Jenny.</p>
+        <p>Inspired by Robinson’s balanced appearance, it preserves relative areas. Africa occupies about fourteen times the map area of Greenland, just as it does on Earth.</p>
+        <section>
+          <h3>A globe is not an Equal Earth projection</h3>
+          <p>A globe models a spherical Earth. Its visible surface is foreshortened near the edge when rendered on your screen. Switch to the flat Equal Earth view to make on-screen area comparisons.</p>
+          <p>No flat world map can simultaneously preserve area, shape, distance, and direction. Equal Earth chooses area, while retaining an approachable world-map outline.</p>
+        </section>
+        <section>
+          <div class="eyebrow">03 / Move the map’s seam</div>
+          <h3>There is no compulsory center</h3>
+          <p>In either flat view, use the central-meridian slider below the map. Put the Pacific, Africa, or your own home at the center. The seam moves; Equal Earth’s area-preserving property does not.</p>
+          <button id="tryMeridian">Try a Pacific-centered map</button>
+        </section>
+        <details open>
+          <summary>About this explorer and its data</summary>
+          <p>This is an independent interactive explorer, not a reproduction of the Equal Earth Wall Map. It uses Natural Earth’s generalized 1:50 million country boundaries and associated attributes.</p>
+          <p>The directory covers the entities provided by that dataset, including countries, territories, and disputed areas. Tiny places may require directory selection. Labels are collision-managed; zoom in or select a place to reveal its name.</p>
+          <p>Boundaries and sovereignty labels reflect the source dataset and do not express an endorsement. Continent comparisons group entities using Natural Earth’s continent field.</p>
+          <p>The spherical Equal Earth implementation comes from D3 Geo. The globe is a native WebGL rendering of a mathematically defined 3D sphere, not satellite imagery or terrain.</p>
+        </details>
+        <details class="sources" id="sourcesDetails">
+          <summary>Projection references and wall-map sources</summary>
+          <ul>
+            <li><a href="https://observablehq.com/@d3/equal-earth" target="_blank" rel="noopener noreferrer">D3 / Observable: Equal Earth</a> — projection demonstration and implementation reference.</li>
+            <li><a href="https://proj4.org/en/stable/operations/projections/eqearth.html" target="_blank" rel="noopener noreferrer">PROJ: Equal Earth</a> — classification, parameters, and spherical/ellipsoidal support.</li>
+            <li><a href="https://github.com/OSUCartography/JMapProjLib" target="_blank" rel="noopener noreferrer">OSU Cartography: JMapProjLib</a> — Java projection-library reference; not used as this app’s runtime.</li>
+            <li><a href="https://equal-earth.com/data-sources.html" target="_blank" rel="noopener noreferrer">Equal Earth Wall Map: data sources</a> — the original wall map’s source account.</li>
+            <li><a href="https://doi.org/10.1080/13658816.2018.1504949" target="_blank" rel="noopener noreferrer">The Equal Earth map projection</a> — Šavrič, Patterson, and Jenny.</li>
+          </ul>
+          <h3>Sources named by the wall-map page</h3>
+          <p>These are attributed as described by that page. Their underlying content has not been independently reviewed for this explorer; some historical URLs may redirect or no longer work.</p>
+          <ul>
+            <li><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a> — vector features and Manual Shaded Relief of the World.</li>
+            <li><a href="https://shadedrelief.com/manual_relief/" target="_blank" rel="noopener noreferrer">Manual Shaded Relief documentation</a> — background on the wall map’s relief source. Relief is not used here.</li>
+            <li><a href="https://www.cia.gov/library/publications/the-world-factbook/docs/refmaps.html" target="_blank" rel="noopener noreferrer">CIA World Political Map / historical reference maps URL</a> — primary place-name reference for the wall map.</li>
+            <li><a href="https://geonames.nga.mil/gns/html/index.html" target="_blank" rel="noopener noreferrer">NGA GEOnet Names Server / historical URL</a> — place-name spellings.</li>
+            <li><a href="https://www.state.gov/s/inr/rls/10543.htm" target="_blank" rel="noopener noreferrer">U.S. Department of State historical fact sheet</a> — dependencies and areas of special sovereignty.</li>
+            <li><a href="https://www.wikipedia.org/" target="_blank" rel="noopener noreferrer">Wikipedia</a> — mountain elevations in the wall map, not in this explorer.</li>
+          </ul>
+          <h3>Runtime data and library</h3>
+          <ul>
+            <li><a href="https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_50m_admin_0_countries.geojson" target="_blank" rel="noopener noreferrer">Natural Earth country GeoJSON</a> — public-domain cartographic data.</li>
+            <li><a href="https://github.com/d3/d3-geo" target="_blank" rel="noopener noreferrer">D3 Geo</a> — ISC-licensed projection and spherical-geometry library.</li>
+          </ul>
+        </details>
+        <details>
+          <summary>Controls and accessibility</summary>
+          <p>Drag to rotate the globe or pan a map. Scroll or pinch to zoom. Use +, −, and reset on the right. When the map canvas is focused, arrow keys move the view, +/− zoom, and Home resets.</p>
+          <p>Country search, its result buttons, and the complete directory provide keyboard alternatives to clicking the canvas. Reduced-motion preferences are respected.</p>
+        </details>
+      </section>
+    </div>
+  </aside>
+
+  <section id="viewer" aria-label="Interactive Earth viewer" aria-busy="true">
+    <canvas id="globe" aria-hidden="true"></canvas>
+    <canvas id="scene" tabindex="0" role="img" aria-label="Interactive globe. Drag to rotate, scroll to zoom, or use country search for accessible selection." aria-describedby="canvasHelp"></canvas>
+    <p id="canvasHelp" class="sr-only">Arrow keys move the view. Plus and minus zoom. Home resets. Use the country search or directory to select countries without a pointer.</p>
+
+    <div class="view-toolbar">
+      <div class="segment" role="group" aria-label="Earth view">
+        <button id="globeButton" aria-pressed="true">3D globe</button>
+        <button id="equalButton" aria-pressed="false">Equal Earth</button>
+      </div>
+      <div class="view-actions">
+        <button id="labelButton" aria-pressed="true" title="Toggle country labels">Aa</button>
+        <button id="fullscreen" title="Enter fullscreen" aria-label="Enter fullscreen">⛶</button>
+      </div>
+    </div>
+
+    <div class="zoom-stack" role="group" aria-label="View controls">
+      <button id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button>
+      <button id="zoomOut" aria-label="Zoom out" title="Zoom out">−</button>
+      <button id="home" aria-label="Reset view" title="Reset view">⌂</button>
+      <span id="zoomReadout">1.0×</span>
+    </div>
+
+    <div id="meridianControl" class="meridian" hidden>
+      <label for="meridian"><span>MOVE THE MAP’S SEAM</span><output id="meridianValue" for="meridian">0°</output></label>
+      <input id="meridian" type="range" min="-180" max="180" step="1" value="0" aria-label="Central meridian in degrees">
+    </div>
+
+    <div class="view-bottom">
+      <div id="modeTitle">A sphere, not a flat projection</div>
+      <div id="modeNote">Drag to orbit · Scroll or pinch to zoom · Select a country</div>
+    </div>
+
+    <div id="tooltip" hidden></div>
+    <div id="notice" role="status" hidden></div>
+    <div id="loading">
+      <div class="loading-card">
+        <div class="loader" id="spinner" aria-hidden="true"></div>
+        <h2 id="loadingTitle">Bringing the world together</h2>
+        <p id="loadingText" role="status">Loading the projection library and Natural Earth boundaries…</p>
+        <button id="retry" hidden>Try again</button>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <span class="footer-author">By <a href="https://www.shenouda.nl" target="_blank" rel="noopener noreferrer">Joseph Shenouda</a></span>
+  <span id="dataStatus">Natural Earth · loading boundaries</span>
+  <div class="footer-links">
+    <a href="https://www.linkedin.com/in/josephshenouda/" target="_blank" rel="noopener noreferrer" aria-label="Author LinkedIn profile">LinkedIn</a>
+    <button id="sourcesButton">Sources</button>
+    <button id="privacyButton">Analytics</button>
+  </div>
+<footer class="site-related-footer" style="border-top:1px solid rgba(128,130,140,.25);max-width:960px;margin:3rem auto 0;padding:1.2rem 1rem 2.5rem;font-size:.78rem;line-height:1.9"><p class="related-work" style="margin:.9rem 0 0;line-height:1.9"><strong>Also published on shenouda.nl:</strong> <a style="display:inline" href="https://www.shenouda.nl/threat-actor/">Threat Actor Intelligence Platform</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/comparison/">CTI Directory & Pricing Explorer</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/cti-handbook/">Cyber Intel Handbook</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/cyber-intel-en/">The Epic CTI Handbook</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/2025-breach-audit/">2025 Global Corporate Breach Audit</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/cybersecurity-essentials/">Cybersecurity Essentials, Master Edition</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/red-blue-purple-team/">Red Blue Purple Teaming Strategy</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/zen-osi-model/">The ZEN OSI Model</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/index.html">Cyber Consult</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/joe-shenouda-consult/">Insights &amp; Advisory</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/projects/">All 213 projects</a></p></footer>
+  </footer>
+</div>
+
+<div id="privacy" role="dialog" aria-labelledby="privacyTitle" hidden>
+  <h2 id="privacyTitle">Optional analytics</h2>
+  <p>Google Analytics helps measure visits. Analytics storage is denied unless you allow it. Google may still receive consent-mode signals without analytics cookies.</p>
+  <div class="action-row">
+    <button id="denyAnalytics">No thanks</button>
+    <button id="allowAnalytics">Allow analytics</button>
+  </div>
+</div>
+
+<div class="sr-only" id="live" role="status" aria-live="polite"></div>
+<noscript>This explorer needs JavaScript for its interactive globe and maps. Read about the projection at <a href="https://equal-earth.com">equal-earth.com</a>.</noscript>
+
+<script type="module">@@SCRIPT@@</script>
+</body>
+</html>

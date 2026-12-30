@@ -1,0 +1,57 @@
+# Equal Earth Explorer
+
+See the world fairly: explore a 3D globe and the Equal Earth equal-area map, compare countries at the same scale, and see what different projections do to size and shape.
+
+**Project page:** [www.shenouda.nl/equal-earth-explorer](https://www.shenouda.nl/equal-earth-explorer/)  
+**Live demo:** [www.shenouda.nl/equal-earth](https://www.shenouda.nl/equal-earth/)
+
+[![CI](https://github.com/joe-shenouda/equal-earth-explorer/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/joe-shenouda/equal-earth-explorer/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Live demo](https://img.shields.io/badge/Live%20demo-online-2ea44f?style=flat-square)](https://www.shenouda.nl/equal-earth/)
+
+![Equal Earth Explorer 3D globe with country labels and the Discover panel](screenshot.png)
+
+## Features
+
+- **Discover**: search 242 countries and territories, click the map or 3D globe, or use the keyboard-accessible directory. The country card shows mapped area, population estimate, entity type and the dataset sovereignty field.
+- **Two linked views**: a 3D globe (WebGL) and the Equal Earth projection (Canvas), with drag/scroll/pinch, zoom buttons, fly-to, labels toggle, adjustable central meridian and fullscreen.
+- **Size lab**: compare two places side by side at the same scale with their area ratio, including the Africa × Greenland preset (≈14×).
+- **Distortion lens**: 4° spherical circles shown on Equal Earth (area preserved), Mercator (areas inflate toward the poles, clipped at ±85.05°) and the 3D globe, with an optional equal-area circle overlay.
+- **The story**: how Equal Earth was designed in 2018 by Bojan Šavrič, Tom Patterson and Bernhard Jenny, plus a sources panel.
+- **Privacy and accessibility**: optional analytics consent stored in `localStorage` (`ee-analytics`), skip link, ARIA labels, reduced-motion support, mobile layout and touch gestures.
+
+## Runtime data and libraries
+
+The page fetches two runtime resources (internet required; a loading error shows a Retry state):
+
+- `d3-geo@3.1.1` ES module from jsDelivr (`https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/+esm`, ISC licence).
+- Natural Earth 1:50m Admin 0 countries GeoJSON from jsDelivr (`nvkelso/natural-earth-vector`, public domain), with a GitHub raw fallback.
+
+Areas are calculated from generalized boundaries on a sphere, not official national area statistics. Population estimates are dated, not live.
+
+## Repository layout
+
+| Path | Purpose |
+| --- | --- |
+| `src/index.template.html` | Page shell with `@@STYLES@@` and `@@SCRIPT@@` placeholders |
+| `src/styles.css` | Stylesheet inlined by the build |
+| `src/app.js` | Projection, globe, size lab, distortion lens, search and panel logic |
+| `scripts/build.py` | Assembles `index.html` from `src/` |
+| `scripts/check.py` | Build comparison, element-id coverage, metadata and runtime URL checks |
+
+## Build and test
+
+```bash
+python scripts/build.py   # writes index.html
+python scripts/check.py   # must exit 0
+node --check src/app.js   # syntax check
+```
+
+GitHub Actions runs the syntax check and `scripts/check.py` on every push and pull request.
+
+## Attribution and license
+
+- Equal Earth projection: Bojan Šavrič, Tom Patterson, Bernhard Jenny (2018).
+- Natural Earth: public domain (https://www.naturalearthdata.com/).
+- d3-geo: ISC licence.
+- Application code: MIT (see [LICENSE](LICENSE)). Built by [Joseph Shenouda](https://www.shenouda.nl/).
