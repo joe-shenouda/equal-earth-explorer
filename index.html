@@ -25,7 +25,7 @@ gtag('config', 'G-DYDFW7EL6L');
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#09131c">
 <meta name="description" content="Explore a 3D globe and the Equal Earth map. Discover countries, compare their real relative areas, and understand map distortion.">
-<title>Equal Earth Explorer — A World in Proportion</title>
+<title>Equal Earth Explorer: A World in Proportion</title>
 <style>
 :root {
   color-scheme: dark;
@@ -427,17 +427,17 @@ noscript { position: fixed; inset: 80px 20px auto; background: #613c2d; padding:
 
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Joseph Shenouda">
-    <meta property="og:title" content="Equal Earth Explorer — A World in Proportion">
+    <meta property="og:title" content="Equal Earth Explorer: A World in Proportion">
     <meta property="og:description" content="Explore a 3D globe and the Equal Earth map: compare countries' real relative areas and understand map distortion.">
     <meta property="og:url" content="https://www.shenouda.nl/equal-earth/">
     <meta property="og:image" content="https://www.shenouda.nl/og/v2/equal-earth.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Equal Earth Explorer — A World in Proportion">
+    <meta name="twitter:title" content="Equal Earth Explorer: A World in Proportion">
     <meta name="twitter:description" content="Explore a 3D globe and the Equal Earth map: compare countries' real relative areas and understand map distortion.">
     <meta name="twitter:image" content="https://www.shenouda.nl/og/v2/equal-earth.png">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Equal Earth Explorer — A World in Proportion", "url": "https://www.shenouda.nl/equal-earth/", "description": "Explore a 3D globe and the Equal Earth map. Discover countries, compare their real relative areas, and understand map distortion.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "inLanguage": "en", "author": {"@type": "Person", "name": "Joseph Shenouda", "url": "https://www.shenouda.nl/"}, "publisher": {"@type": "Person", "name": "Joseph Shenouda", "url": "https://www.shenouda.nl/"}, "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Equal Earth Explorer: A World in Proportion", "url": "https://www.shenouda.nl/equal-earth/", "description": "Explore a 3D globe and the Equal Earth map. Discover countries, compare their real relative areas, and understand map distortion.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "inLanguage": "en", "author": {"@type": "Person", "name": "Joseph Shenouda", "url": "https://www.shenouda.nl/"}, "publisher": {"@type": "Person", "name": "Joseph Shenouda", "url": "https://www.shenouda.nl/"}, "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}</script>
 </head>
 <body>
 <a class="skip" href="#countrySearch">Skip to country search</a>
@@ -507,7 +507,7 @@ noscript { position: fixed; inset: 80px 20px auto; background: #613c2d; padding:
       <section id="compare" class="tab-panel" role="tabpanel" aria-labelledby="tab-compare" hidden>
         <div class="eyebrow">01 / The size lab</div>
         <h2>Same scale.<br>A different story.</h2>
-        <p class="small">These silhouettes use the same Equal Earth scale. Each is re-centered in longitude and moved into its own frame—never resized independently.</p>
+        <p class="small">These silhouettes use the same Equal Earth scale. Each is re-centered in longitude and moved into its own frame, never resized independently.</p>
         <div class="compare-fields">
           <div><label for="compareA">First place · mint</label><select id="compareA" data-ready disabled></select></div>
           <div><label for="compareB">Second place · sand</label><select id="compareB" data-ready disabled></select></div>
@@ -515,11 +515,11 @@ noscript { position: fixed; inset: 80px 20px auto; background: #613c2d; padding:
         <button id="africaPreset" data-ready disabled style="width:100%">The Africa × Greenland reality check</button>
         <canvas id="comparison" role="img" aria-label="Equal Earth silhouettes at identical scale"></canvas>
         <div class="compare-key">
-          <div><strong id="compareNameA">—</strong><span id="compareAreaA">—</span></div>
-          <div><strong id="compareNameB">—</strong><span id="compareAreaB">—</span></div>
+          <div><strong id="compareNameA">...</strong><span id="compareAreaA">...</span></div>
+          <div><strong id="compareNameB">...</strong><span id="compareAreaB">...</span></div>
         </div>
         <div id="ratio" class="ratio" role="status">Loading comparison data…</div>
-        <p class="note">Equal area does not mean identical shape. Very unequal comparisons can make the smaller place almost invisible—that is the honest scale.</p>
+        <p class="note">Equal area does not mean identical shape. Very unequal comparisons can make the smaller place almost invisible: that is the honest scale.</p>
       </section>
 
       <section id="lens" class="tab-panel" role="tabpanel" aria-labelledby="tab-lens" hidden>
@@ -565,26 +565,26 @@ noscript { position: fixed; inset: 80px 20px auto; background: #613c2d; padding:
         <details class="sources" id="sourcesDetails">
           <summary>Projection references and wall-map sources</summary>
           <ul>
-            <li><a href="https://observablehq.com/@d3/equal-earth" target="_blank" rel="noopener noreferrer">D3 / Observable: Equal Earth</a> — projection demonstration and implementation reference.</li>
-            <li><a href="https://proj4.org/en/stable/operations/projections/eqearth.html" target="_blank" rel="noopener noreferrer">PROJ: Equal Earth</a> — classification, parameters, and spherical/ellipsoidal support.</li>
-            <li><a href="https://github.com/OSUCartography/JMapProjLib" target="_blank" rel="noopener noreferrer">OSU Cartography: JMapProjLib</a> — Java projection-library reference; not used as this app’s runtime.</li>
-            <li><a href="https://equal-earth.com/data-sources.html" target="_blank" rel="noopener noreferrer">Equal Earth Wall Map: data sources</a> — the original wall map’s source account.</li>
-            <li><a href="https://doi.org/10.1080/13658816.2018.1504949" target="_blank" rel="noopener noreferrer">The Equal Earth map projection</a> — Šavrič, Patterson, and Jenny.</li>
+            <li><a href="https://observablehq.com/@d3/equal-earth" target="_blank" rel="noopener noreferrer">D3 / Observable: Equal Earth</a>: projection demonstration and implementation reference.</li>
+            <li><a href="https://proj4.org/en/stable/operations/projections/eqearth.html" target="_blank" rel="noopener noreferrer">PROJ: Equal Earth</a>: classification, parameters, and spherical/ellipsoidal support.</li>
+            <li><a href="https://github.com/OSUCartography/JMapProjLib" target="_blank" rel="noopener noreferrer">OSU Cartography: JMapProjLib</a>: Java projection-library reference; not used as this app’s runtime.</li>
+            <li><a href="https://equal-earth.com/data-sources.html" target="_blank" rel="noopener noreferrer">Equal Earth Wall Map: data sources</a>: the original wall map’s source account.</li>
+            <li><a href="https://doi.org/10.1080/13658816.2018.1504949" target="_blank" rel="noopener noreferrer">The Equal Earth map projection</a>: Šavrič, Patterson, and Jenny.</li>
           </ul>
           <h3>Sources named by the wall-map page</h3>
           <p>These are attributed as described by that page. Their underlying content has not been independently reviewed for this explorer; some historical URLs may redirect or no longer work.</p>
           <ul>
-            <li><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a> — vector features and Manual Shaded Relief of the World.</li>
-            <li><a href="https://shadedrelief.com/manual_relief/" target="_blank" rel="noopener noreferrer">Manual Shaded Relief documentation</a> — background on the wall map’s relief source. Relief is not used here.</li>
-            <li><a href="https://www.cia.gov/library/publications/the-world-factbook/docs/refmaps.html" target="_blank" rel="noopener noreferrer">CIA World Political Map / historical reference maps URL</a> — primary place-name reference for the wall map.</li>
-            <li><a href="https://geonames.nga.mil/gns/html/index.html" target="_blank" rel="noopener noreferrer">NGA GEOnet Names Server / historical URL</a> — place-name spellings.</li>
-            <li><a href="https://www.state.gov/s/inr/rls/10543.htm" target="_blank" rel="noopener noreferrer">U.S. Department of State historical fact sheet</a> — dependencies and areas of special sovereignty.</li>
-            <li><a href="https://www.wikipedia.org/" target="_blank" rel="noopener noreferrer">Wikipedia</a> — mountain elevations in the wall map, not in this explorer.</li>
+            <li><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a>: vector features and Manual Shaded Relief of the World.</li>
+            <li><a href="https://shadedrelief.com/manual_relief/" target="_blank" rel="noopener noreferrer">Manual Shaded Relief documentation</a>: background on the wall map’s relief source. Relief is not used here.</li>
+            <li><a href="https://www.cia.gov/library/publications/the-world-factbook/docs/refmaps.html" target="_blank" rel="noopener noreferrer">CIA World Political Map / historical reference maps URL</a>: primary place-name reference for the wall map.</li>
+            <li><a href="https://geonames.nga.mil/gns/html/index.html" target="_blank" rel="noopener noreferrer">NGA GEOnet Names Server / historical URL</a>: place-name spellings.</li>
+            <li><a href="https://www.state.gov/s/inr/rls/10543.htm" target="_blank" rel="noopener noreferrer">U.S. Department of State historical fact sheet</a>: dependencies and areas of special sovereignty.</li>
+            <li><a href="https://www.wikipedia.org/" target="_blank" rel="noopener noreferrer">Wikipedia</a>: mountain elevations in the wall map, not in this explorer.</li>
           </ul>
           <h3>Runtime data and library</h3>
           <ul>
-            <li><a href="https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_50m_admin_0_countries.geojson" target="_blank" rel="noopener noreferrer">Natural Earth country GeoJSON</a> — public-domain cartographic data.</li>
-            <li><a href="https://github.com/d3/d3-geo" target="_blank" rel="noopener noreferrer">D3 Geo</a> — ISC-licensed projection and spherical-geometry library.</li>
+            <li><a href="https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_50m_admin_0_countries.geojson" target="_blank" rel="noopener noreferrer">Natural Earth country GeoJSON</a>: public-domain cartographic data.</li>
+            <li><a href="https://github.com/d3/d3-geo" target="_blank" rel="noopener noreferrer">D3 Geo</a>: ISC-licensed projection and spherical-geometry library.</li>
           </ul>
         </details>
         <details>
