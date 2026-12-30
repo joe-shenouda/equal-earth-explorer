@@ -25,7 +25,7 @@ See the world fairly: explore a 3D globe and the Equal Earth equal-area map, com
 The page fetches two runtime resources (internet required; a loading error shows a Retry state):
 
 - `d3-geo@3.1.1` ES module from jsDelivr (`https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/+esm`, ISC licence).
-- Natural Earth 1:50m Admin 0 countries GeoJSON from jsDelivr (`nvkelso/natural-earth-vector`, public domain), with a GitHub raw fallback.
+- Natural Earth 1:50m Admin 0 countries GeoJSON (`nvkelso/natural-earth-vector`, public domain), pinned to commit `ca96624a56bd078437bca8184e78163e5039ad19` on both jsDelivr and the GitHub raw fallback. The page verifies the SHA-256 `3e458fc036ad0a66411f2c1e6cac49c5d7bfb81cb1123bc513b22511a2b7fdeb` before parsing and falls back to the second host when a fetch or integrity check fails.
 
 Areas are calculated from generalized boundaries on a sphere, not official national area statistics. Population estimates are dated, not live.
 
@@ -38,6 +38,7 @@ Areas are calculated from generalized boundaries on a sphere, not official natio
 | `src/app.js` | Projection, globe, size lab, distortion lens, search and panel logic |
 | `scripts/build.py` | Assembles `index.html` from `src/` |
 | `scripts/check.py` | Build comparison, element-id coverage, metadata and runtime URL checks |
+| `scripts/link_check.py` | Owned, runtime and source URL checker used by the monthly link-check workflow |
 
 ## Build and test
 
@@ -47,7 +48,7 @@ python scripts/check.py   # must exit 0
 node --check src/app.js   # syntax check
 ```
 
-GitHub Actions runs the syntax check and `scripts/check.py` on every push and pull request.
+GitHub Actions runs the syntax check and `scripts/check.py` on every push and pull request. A monthly `Link check` workflow runs `scripts/link_check.py` against the owned URLs, the two pinned runtime URLs plus d3-geo, and the source links on the page. Hard 404/410/451 responses fail the check; bot blocks, rate limits and timeouts are reported as blocked or unverified.
 
 ## Attribution and license
 

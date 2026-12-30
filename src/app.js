@@ -802,13 +802,21 @@ function searchCountries() {
     ? `${matches.length} match${matches.length === 1 ? '' : 'es'}${matches.length > 20 ? ' · showing the first 20; refine your search' : ''}`
     : 'No match. Try another name or use the directory.';
 }
+const NATURAL_EARTH_COMMIT = 'ca96624a56bd078437bca8184e78163e5039ad19';
+const NATURAL_EARTH_SHA256 = '3e458fc036ad0a66411f2c1e6cac49c5d7bfb81cb1123bc513b22511a2b7fdeb';
 async function fetchJSON(url) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 25000);
   try {
     const response = await fetch(url, {signal: controller.signal, mode: 'cors'});
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const data = await response.json();
+    const buffer = await response.arrayBuffer();
+    if (globalThis.crypto && crypto.subtle) {
+      const digest = await crypto.subtle.digest('SHA-256', buffer);
+      const hex = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+      if (hex !== NATURAL_EARTH_SHA256) throw new Error('Boundary data failed integrity check');
+    }
+    const data = JSON.parse(new TextDecoder().decode(buffer));
     if (data.type !== 'FeatureCollection' || !Array.isArray(data.features) || data.features.length < 150) throw new Error('Unexpected boundary data');
     return data;
   } finally {
@@ -838,8 +846,8 @@ async function boot() {
   try {
     if (!geo) geo = await loadLibrary();
     const urls = [
-      'https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@master/geojson/ne_50m_admin_0_countries.geojson',
-      'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson'
+      'https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_50m_admin_0_countries.geojson',
+      'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_50m_admin_0_countries.geojson'
     ];
     let data;
     let lastError;
