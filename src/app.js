@@ -80,6 +80,19 @@ function formatArea(v) {
   if (v < 1) return `${formatNumber(v, 3)} km²`;
   return `${formatNumber(v)} km²`;
 }
+function cleanValue(value) {
+  if (value === null || value === undefined) return null;
+  if (typeof value === 'number') return value === -99 ? null : value;
+  const text = String(value).trim();
+  if (!text || text === '-99' || text === '-99.0' || text === '-99.00') return null;
+  return value;
+}
+function cleanNumber(value) {
+  const v = cleanValue(value);
+  if (v === null) return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+}
 function longitudeText(v) {
   const n = Math.round(v);
   return n === 0 ? '0°' : `${Math.abs(n)}°${n < 0 ? 'W' : 'E'}`;
@@ -612,14 +625,28 @@ function selectCountry(f, fly = true) {
   $('countryCard').hidden = false;
   $('emptySelection').hidden = true;
   $('countryName').textContent = f.name;
-  $('countryRegion').textContent = f.properties.CONTINENT || 'World';
+  $('countryRegion').textContent = f.continent || 'World';
   $('countryArea').textContent = formatArea(f.area);
-  const population = Number(f.properties.POP_EST);
-  const year = Number(f.properties.POP_YEAR);
-  $('populationLabel').textContent = year > 1900 ? `Population estimate · ${year}` : 'Population estimate';
-  $('countryPopulation').textContent = population >= 0 && Number.isFinite(population) ? formatNumber(population) : 'Not available';
-  $('countryType').textContent = f.properties.TYPE || 'Map entity';
-  $('countrySovereignty').textContent = f.properties.SOVEREIGNT || 'Not specified';
+  const regionText = [f.continent, f.subregion].filter(Boolean).join(' · ');
+  $('countryContinent').textContent = regionText;
+  $('rowContinent').hidden = !regionText;
+  const isoText = [f.isoA2, f.isoA3].filter(Boolean).join(' · ');
+  $('countryIso').textContent = isoText;
+  $('rowIso').hidden = !isoText;
+  const hasPopulation = typeof f.population === 'number' && f.population >= 0;
+  $('populationLabel').textContent = f.populationYear && f.populationYear > 1900 ? `Population estimate · ${f.populationYear}` : 'Population estimate';
+  $('countryPopulation').textContent = hasPopulation ? (f.population === 0 ? 'No resident population recorded' : formatNumber(f.population)) : '';
+  $('rowPopulation').hidden = !hasPopulation;
+  const hasGdp = typeof f.gdp === 'number' && f.gdp > 0;
+  $('gdpLabel').textContent = f.gdpYear && f.gdpYear > 1900 ? `GDP estimate · USD millions · ${f.gdpYear}` : 'GDP estimate · USD millions';
+  $('countryGdp').textContent = hasGdp ? formatNumber(f.gdp, 1) : '';
+  $('rowGdp').hidden = !hasGdp;
+  $('countryEconomy').textContent = f.economy || '';
+  $('rowEconomy').hidden = !f.economy;
+  $('countryIncome').textContent = f.incomeGroup || '';
+  $('rowIncome').hidden = !f.incomeGroup;
+  $('countryType').textContent = f.entityType || 'Map entity';
+  $('countrySovereignty').textContent = f.sovereignty || 'Not specified';
   $('countrySelect').value = f.key;
   $('countrySearch').value = '';
   $('results').hidden = true;
@@ -649,6 +676,20 @@ function prepareData(data) {
     f.properties = p;
     f.name = p.NAME_EN || p.ADMIN || p.NAME || `Map entity ${i + 1}`;
     f.key = `country-${i}`;
+    f.continent = cleanValue(p.CONTINENT);
+    f.subregion = cleanValue(p.SUBREGION);
+    f.isoA2 = cleanValue(p.ISO_A2) || cleanValue(p.ISO_A2_EH);
+    f.isoA3 = cleanValue(p.ISO_A3) || cleanValue(p.ISO_A3_EH);
+    const rawPopulation = cleanNumber(p.POP_EST);
+    f.population = rawPopulation !== null && rawPopulation >= 0 ? rawPopulation : null;
+    f.populationYear = cleanNumber(p.POP_YEAR);
+    const rawGdp = cleanNumber(p.GDP_MD);
+    f.gdp = rawGdp !== null && rawGdp > 0 ? rawGdp : null;
+    f.gdpYear = cleanNumber(p.GDP_YEAR);
+    f.economy = cleanValue(p.ECONOMY);
+    f.incomeGroup = cleanValue(p.INCOME_GRP);
+    f.entityType = cleanValue(p.TYPE);
+    f.sovereignty = cleanValue(p.SOVEREIGNT);
     f.area = geo.geoArea(f) * EARTH_RADIUS * EARTH_RADIUS;
     f.bounds = geo.geoBounds(f);
     const lx = p.LABEL_X, ly = p.LABEL_Y;
@@ -656,7 +697,8 @@ function prepareData(data) {
       ? [lx, ly] : geo.geoCentroid(f);
     if (!f.center.every(Number.isFinite)) f.center = [0, 0];
     f.color = palette[p.CONTINENT] || '#91a69a';
-    f.search = normalizeText([f.name, p.ADMIN, p.NAME, p.ISO_A2, p.ISO_A3, p.ADM0_A3].filter(Boolean).join(' '));
+    f.search = normalizeText([f.name, p.ADMIN, p.NAME, f.isoA2, f.isoA3, cleanValue(p.ISO_A2_EH), cleanValue(p.ISO_A3_EH), p.ADM0_A3, f.continent, f.subregion]
+      .filter(v => v !== null && v !== undefined && v !== '').join(' '));
   });
   features.sort((a, b) => a.name.localeCompare(b.name));
   paintOrder = [...features].sort((a, b) => b.area - a.area);
@@ -696,6 +738,8 @@ function prepareData(data) {
   $('compareA').value = 'continent-Africa';
   const greenland = features.find(f => f.properties.ADM0_A3 === 'GRL' || f.name === 'Greenland');
   $('compareB').value = greenland ? greenland.key : features[0].key;
+  const africaPresetBtn = document.querySelector('[data-preset="africa"]');
+  if (africaPresetBtn) africaPresetBtn.classList.add('active');
 }
 function drawComparison() {
   if (!state.ready || state.tab !== 'compare') return;
@@ -866,7 +910,7 @@ async function boot() {
     document.querySelectorAll('[data-ready]').forEach(control => control.disabled = false);
     $('loading').hidden = true;
     $('viewer').setAttribute('aria-busy', 'false');
-    $('dataStatus').textContent = `${features.length} map entities · Natural Earth`;
+    $('dataStatus').textContent = `${features.length} map entities · Natural Earth 1:50m · pinned ${NATURAL_EARTH_COMMIT.slice(0, 7)}`;
     mapDirty = true;
     textureDirty = true;
     resize();
@@ -1090,14 +1134,35 @@ $('compareSelected').addEventListener('click', () => {
   $('compareA').value = state.selected.key;
   setTab('compare');
 });
-$('compareA').addEventListener('change', drawComparison);
-$('compareB').addEventListener('change', drawComparison);
-$('africaPreset').addEventListener('click', () => {
-  $('compareA').value = 'continent-Africa';
-  const greenland = features.find(f => f.properties.ADM0_A3 === 'GRL' || f.name === 'Greenland');
-  if (greenland) $('compareB').value = greenland.key;
+function findFeatureByCode(code) {
+  return features.find(f => f.properties.ADM0_A3 === code || f.properties.ISO_A3 === code || f.properties.ISO_A3_EH === code || f.properties.SOV_A3 === code || f.name === code);
+}
+const SIZE_PRESETS = {
+  africa: () => ({a: 'continent-Africa', b: findFeatureByCode('GRL')}),
+  canada: () => ({a: findFeatureByCode('CAN'), b: findFeatureByCode('GRL')}),
+  china: () => ({a: findFeatureByCode('CHN'), b: findFeatureByCode('GRL')}),
+  australia: () => ({a: findFeatureByCode('AUS'), b: findFeatureByCode('GRL')}),
+  india: () => ({a: findFeatureByCode('IND'), b: findFeatureByCode('GRL')}),
+  japan: () => ({a: findFeatureByCode('JPN'), b: findFeatureByCode('GRL')})
+};
+function clearPresetActive() {
+  document.querySelectorAll('[data-preset]').forEach(btn => btn.classList.remove('active'));
+}
+function applyPreset(name) {
+  const preset = SIZE_PRESETS[name] && SIZE_PRESETS[name]();
+  if (!preset) return;
+  const aKey = typeof preset.a === 'string' ? preset.a : (preset.a && preset.a.key);
+  const bKey = preset.b && preset.b.key;
+  if (aKey && entities.has(aKey)) $('compareA').value = aKey;
+  if (bKey && entities.has(bKey)) $('compareB').value = bKey;
+  clearPresetActive();
+  const active = document.querySelector(`[data-preset="${name}"]`);
+  if (active) active.classList.add('active');
   drawComparison();
-});
+}
+$('compareA').addEventListener('change', () => { clearPresetActive(); drawComparison(); });
+$('compareB').addEventListener('change', () => { clearPresetActive(); drawComparison(); });
+document.querySelectorAll('[data-preset]').forEach(btn => btn.addEventListener('click', () => applyPreset(btn.dataset.preset)));
 document.querySelectorAll('[data-tab]').forEach(button => {
   button.addEventListener('click', () => setTab(button.dataset.tab));
   button.addEventListener('keydown', event => {

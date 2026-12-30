@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "checked": "2026-12-30",
+  "repository": "https://github.com/nvkelso/natural-earth-vector",
+  "path": "geojson/ne_50m_admin_0_countries.geojson",
+  "defaultBranch": "master",
+  "pinnedCommit": "ca96624a56bd078437bca8184e78163e5039ad19",
+  "pinnedCommitDate": "2022-06-02T07:25:00Z",
+  "pinnedCommitSubject": "marine for both #697 and #735",
+  "upstreamHeadCommit": "ca96624a56bd078437bca8184e78163e5039ad19",
+  "upstreamHeadDate": "2022-06-02T07:25:00Z",
+  "upstreamHeadSubject": "marine for both #697 and #735",
+  "latestCommitTouchingFile": {
+    "commit": "9380cca83db5f9aef52d5e762765100745f84b27",
+    "date": "2022-05-13T05:33:10Z",
+    "subject": "v5.1.1 DBF var char length fix"
+  },
+  "contentSha256": "3e458fc036ad0a66411f2c1e6cac49c5d7bfb81cb1123bc513b22511a2b7fdeb",
+  "pinnedContentSha256": "3e458fc036ad0a66411f2c1e6cac49c5d7bfb81cb1123bc513b22511a2b7fdeb",
+  "contentMatchesPinned": true,
+  "upstreamHeadEqualsPinned": true,
+  "newerUpstreamCommitThanPinned": false,
+  "newerFileCommitThanPin": false,
+  "state": "upstream head equals pinned commit and content SHA is unchanged",
+  "note": "Both the repository HEAD commit and the latest commit touching this path are recorded; matching content hashes alone do not prove there is no newer upstream commit."
+}
